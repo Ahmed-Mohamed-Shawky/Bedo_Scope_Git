@@ -1,0 +1,31 @@
+EESchema-LIBRARY Version 2.3
+#encoding utf-8
+#SamacSys ECAD Model M24M02-DRMN6TP
+#/424444/966674/2.50/8/2/Undefined or Miscellaneous
+DEF M24M02-DRMN6TP U 0 30 Y Y 1 F N
+F0 "U" 950 300 50 H V L CNN
+F1 "M24M02-DRMN6TP" 950 200 50 H V L CNN
+F2 "SOIC127P600X175-8N" 950 100 50 H I L CNN
+F3 "https://www.st.com/resource/en/datasheet/m24m02-dr.pdf" 950 0 50 H I L CNN
+F4 "STMicroelectronics M24M02-DRMN6TP EEPROM Memory, 2Mbit, 450ns, 1.8  5.5 V 8-Pin SOIC" 950 -100 50 H I L CNN "Description"
+F5 "1.75" 950 -200 50 H I L CNN "Height"
+F6 "STMicroelectronics" 950 -300 50 H I L CNN "Manufacturer_Name"
+F7 "M24M02-DRMN6TP" 950 -400 50 H I L CNN "Manufacturer_Part_Number"
+F8 "511-M24M02-DRMN6TP" 950 -500 50 H I L CNN "Mouser Part Number"
+F9 "https://www.mouser.co.uk/ProductDetail/STMicroelectronics/M24M02-DRMN6TP?qs=0gj%2FgiofzsPtgZ8EdVfF5w%3D%3D" 950 -600 50 H I L CNN "Mouser Price/Stock"
+F10 "M24M02-DRMN6TP" 950 -700 50 H I L CNN "Arrow Part Number"
+F11 "https://www.arrow.com/en/products/m24m02-drmn6tp/stmicroelectronics?utm_currency=USD&region=nac" 950 -800 50 H I L CNN "Arrow Price/Stock"
+DRAW
+X DU_1 1 0 0 200 R 50 50 0 0 P
+X DU_2 2 0 -100 200 R 50 50 0 0 P
+X E2 3 0 -200 200 R 50 50 0 0 P
+X VSS 4 0 -300 200 R 50 50 0 0 P
+X VCC 8 1100 0 200 L 50 50 0 0 P
+X ~WC 7 1100 -100 200 L 50 50 0 0 P
+X SCL 6 1100 -200 200 L 50 50 0 0 P
+X SDA 5 1100 -300 200 L 50 50 0 0 P
+P 5 0 1 6 200 100 900 100 900 -400 200 -400 200 100 N
+ENDDRAW
+ENDDEF
+#
+#End Library

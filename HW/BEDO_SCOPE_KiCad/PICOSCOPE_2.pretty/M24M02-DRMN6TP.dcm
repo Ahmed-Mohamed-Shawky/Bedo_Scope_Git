@@ -1,0 +1,9 @@
+EESchema-DOCLIB  Version 2.0
+#
+$CMP M24M02-DRMN6TP
+D STMicroelectronics M24M02-DRMN6TP EEPROM Memory, 2Mbit, 450ns, 1.8  5.5 V 8-Pin SOIC
+K
+F https://www.st.com/resource/en/datasheet/m24m02-dr.pdf
+$ENDCMP
+#
+#End Doc Library
