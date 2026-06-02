@@ -233,14 +233,14 @@ void CyFxSlFifoApplnStart(void) {
 
 
 
-//    /* Producer endpoint configuration */
-//    apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
-//    if (apiRetStatus != CY_U3P_SUCCESS)
-//    {
-//        CyU3PDebugPrint (4, "CyU3PSetEpConfig failed, Error code = %d\n", apiRetStatus);
-//        CyFxAppErrorHandler (apiRetStatus);
-//    }
-//
+    /* Producer endpoint configuration */
+    apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
+    if (apiRetStatus != CY_U3P_SUCCESS)
+    {
+        CyU3PDebugPrint (4, "CyU3PSetEpConfig failed, Error code = %d\n", apiRetStatus);
+        CyFxAppErrorHandler (apiRetStatus);
+    }
+
 //    CyU3PUsbSetEpSeqNum (CY_FX_EP_PRODUCER, seqnum_p);
 //
 //    /* Consumer endpoint configuration */
@@ -485,7 +485,7 @@ void CyFxSlFifoApplnStop (void) {
     glIsApplnActive = CyFalse;
 
 //    /* Flush the endpoint memory */
-//    CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
+    CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
 //    CyU3PUsbFlushEp(CY_FX_EP_CONSUMER);
 //
 //    /* Destroy the channel */
@@ -496,12 +496,12 @@ void CyFxSlFifoApplnStop (void) {
 //    CyU3PMemSet ((uint8_t *)&epCfg, 0, sizeof (epCfg));
 //    epCfg.enable = CyFalse;
 //
-//    /* Producer endpoint configuration. */
-//    apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
-//    if (apiRetStatus != CY_U3P_SUCCESS) {
-//        CyU3PDebugPrint (4, "CyU3PSetEpConfig failed, Error code = %d\n", apiRetStatus);
-//        CyFxAppErrorHandler (apiRetStatus);
-//    }
+    /* Producer endpoint configuration. */
+    apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
+    if (apiRetStatus != CY_U3P_SUCCESS) {
+        CyU3PDebugPrint (4, "CyU3PSetEpConfig failed, Error code = %d\n", apiRetStatus);
+        CyFxAppErrorHandler (apiRetStatus);
+    }
 //
 //    /* Consumer endpoint configuration. */
 //    apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_CONSUMER, &epCfg);
@@ -792,10 +792,10 @@ void CyFxSlFifoApplnInit (void) {
 //        CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 6, CyTrue , 1);
 //        CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 6, CyTrue , 1);
 
-        CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 6, CyFalse, 1); // ADC A: Brake early
-        CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 6, CyFalse, 1); // ADC B: Brake early
-        CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 0, CyFalse, 1); // DAC: Empty completely
-        CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 0, CyFalse, 1); // Unused: Empty completely
+        CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 1, CyFalse, 1); // ADC A: Brake early
+        CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 1, CyFalse, 1); // ADC B: Brake early
+        CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 1, CyFalse, 1); // DAC: Empty completely
+        CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 1, CyFalse, 1); // Unused: Empty completely
 /* -----------------------------------------------------------------------------*/
 
     /* Start the state machine. */

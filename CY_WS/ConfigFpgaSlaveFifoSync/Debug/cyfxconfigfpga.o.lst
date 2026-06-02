@@ -763,221 +763,219 @@
  502 03e0 0600A0E3 		mov	r0, #6
  503 03e4 A8119FE5 		ldr	r1, .L31+8
  504 03e8 FEFFFFEB 		bl	CyU3PDebugPrint
- 146:../cyfxconfigfpga.c ****             //size = 512;
- 147:../cyfxconfigfpga.c ****             size = 1024;
- 505              		.loc 1 147 0
- 506 03ec 013BA0E3 		mov	r3, #1024
+ 146:../cyfxconfigfpga.c ****             size = 512;
+ 505              		.loc 1 146 0
+ 506 03ec 023CA0E3 		mov	r3, #512
  507 03f0 B6304BE1 		strh	r3, [fp, #-6]	@ movhi
- 148:../cyfxconfigfpga.c ****             break;
- 508              		.loc 1 148 0
+ 147:../cyfxconfigfpga.c ****             break;
+ 508              		.loc 1 147 0
  509 03f4 0B0000EA 		b	.L26
  510              	.L24:
- 149:../cyfxconfigfpga.c **** 
- 150:../cyfxconfigfpga.c ****         case  CY_U3P_SUPER_SPEED:
- 151:../cyfxconfigfpga.c ****         	CyU3PDebugPrint(6, "\rUSB 3.0 SUPER SPEED detected\r\n");
- 511              		.loc 1 151 0
+ 148:../cyfxconfigfpga.c **** 
+ 149:../cyfxconfigfpga.c ****         case  CY_U3P_SUPER_SPEED:
+ 150:../cyfxconfigfpga.c ****         	CyU3PDebugPrint(6, "\rUSB 3.0 SUPER SPEED detected\r\n");
+ 511              		.loc 1 150 0
  512 03f8 0600A0E3 		mov	r0, #6
  513 03fc 94119FE5 		ldr	r1, .L31+12
  514 0400 FEFFFFEB 		bl	CyU3PDebugPrint
- 152:../cyfxconfigfpga.c ****         	//size = 1024;
- 153:../cyfxconfigfpga.c ****         	size = 2048;
- 515              		.loc 1 153 0
- 516 0404 023BA0E3 		mov	r3, #2048
+ 151:../cyfxconfigfpga.c ****         	size = 1024;
+ 515              		.loc 1 151 0
+ 516 0404 013BA0E3 		mov	r3, #1024
  517 0408 B6304BE1 		strh	r3, [fp, #-6]	@ movhi
- 154:../cyfxconfigfpga.c ****             break;
- 518              		.loc 1 154 0
+ 152:../cyfxconfigfpga.c ****             break;
+ 518              		.loc 1 152 0
  519 040c 050000EA 		b	.L26
  520              	.L30:
- 155:../cyfxconfigfpga.c **** 
- 156:../cyfxconfigfpga.c ****         default:
- 157:../cyfxconfigfpga.c ****             CyU3PDebugPrint (4, "\rError! Invalid USB speed.\r\n");
- 521              		.loc 1 157 0
+ 153:../cyfxconfigfpga.c **** 
+ 154:../cyfxconfigfpga.c ****         default:
+ 155:../cyfxconfigfpga.c ****             CyU3PDebugPrint (4, "\rError! Invalid USB speed.\r\n");
+ 521              		.loc 1 155 0
  522 0410 0400A0E3 		mov	r0, #4
  523 0414 80119FE5 		ldr	r1, .L31+16
  524 0418 FEFFFFEB 		bl	CyU3PDebugPrint
- 158:../cyfxconfigfpga.c ****             CyFxAppErrorHandler (CY_U3P_ERROR_FAILURE);
- 525              		.loc 1 158 0
+ 156:../cyfxconfigfpga.c ****             CyFxAppErrorHandler (CY_U3P_ERROR_FAILURE);
+ 525              		.loc 1 156 0
  526 041c 4A00A0E3 		mov	r0, #74
  527 0420 FEFFFFEB 		bl	CyFxAppErrorHandler
- 159:../cyfxconfigfpga.c ****             break;
- 528              		.loc 1 159 0
+ 157:../cyfxconfigfpga.c ****             break;
+ 528              		.loc 1 157 0
  529 0424 0000A0E1 		mov	r0, r0	@ nop
  530              	.L26:
- 160:../cyfxconfigfpga.c ****     }
- 161:../cyfxconfigfpga.c **** 
- 162:../cyfxconfigfpga.c ****     CyU3PMemSet ((uint8_t *)&epCfg, 0, sizeof (epCfg));
- 531              		.loc 1 162 0
+ 158:../cyfxconfigfpga.c ****     }
+ 159:../cyfxconfigfpga.c **** 
+ 160:../cyfxconfigfpga.c ****     CyU3PMemSet ((uint8_t *)&epCfg, 0, sizeof (epCfg));
+ 531              		.loc 1 160 0
  532 0428 1C304BE2 		sub	r3, fp, #28
  533 042c 0300A0E1 		mov	r0, r3
  534 0430 0010A0E3 		mov	r1, #0
  535 0434 0C20A0E3 		mov	r2, #12
  536 0438 FEFFFFEB 		bl	CyU3PMemSet
- 163:../cyfxconfigfpga.c ****     epCfg.enable = CyTrue;
- 537              		.loc 1 163 0
+ 161:../cyfxconfigfpga.c ****     epCfg.enable = CyTrue;
+ 537              		.loc 1 161 0
  538 043c 0130A0E3 		mov	r3, #1
  539 0440 1C300BE5 		str	r3, [fp, #-28]
- 164:../cyfxconfigfpga.c ****     epCfg.epType = CY_U3P_USB_EP_BULK;
- 540              		.loc 1 164 0
+ 162:../cyfxconfigfpga.c ****     epCfg.epType = CY_U3P_USB_EP_BULK;
+ 540              		.loc 1 162 0
  541 0444 0230A0E3 		mov	r3, #2
  542 0448 18304BE5 		strb	r3, [fp, #-24]
- 165:../cyfxconfigfpga.c ****     epCfg.burstLen = 1;
- 543              		.loc 1 165 0
+ 163:../cyfxconfigfpga.c ****     epCfg.burstLen = 1;
+ 543              		.loc 1 163 0
  544 044c 0130A0E3 		mov	r3, #1
  545 0450 12304BE5 		strb	r3, [fp, #-18]
- 166:../cyfxconfigfpga.c ****     epCfg.streams = 0;
- 546              		.loc 1 166 0
+ 164:../cyfxconfigfpga.c ****     epCfg.streams = 0;
+ 546              		.loc 1 164 0
  547 0454 0030A0E3 		mov	r3, #0
  548 0458 B6314BE1 		strh	r3, [fp, #-22]	@ movhi
- 167:../cyfxconfigfpga.c ****     epCfg.pcktSize = size;
- 549              		.loc 1 167 0
+ 165:../cyfxconfigfpga.c ****     epCfg.pcktSize = size;
+ 549              		.loc 1 165 0
  550 045c B6305BE1 		ldrh	r3, [fp, #-6]	@ movhi
  551 0460 B4314BE1 		strh	r3, [fp, #-20]	@ movhi
- 168:../cyfxconfigfpga.c **** 
- 169:../cyfxconfigfpga.c ****     uiPacketSize = size;
- 552              		.loc 1 169 0
+ 166:../cyfxconfigfpga.c **** 
+ 167:../cyfxconfigfpga.c ****     uiPacketSize = size;
+ 552              		.loc 1 167 0
  553 0464 34319FE5 		ldr	r3, .L31+20
  554 0468 B6205BE1 		ldrh	r2, [fp, #-6]	@ movhi
  555 046c B020C3E1 		strh	r2, [r3]	@ movhi
- 170:../cyfxconfigfpga.c **** 
- 171:../cyfxconfigfpga.c ****     /* Producer endpoint configuration */
- 172:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
- 556              		.loc 1 172 0
+ 168:../cyfxconfigfpga.c **** 
+ 169:../cyfxconfigfpga.c ****     /* Producer endpoint configuration */
+ 170:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
+ 556              		.loc 1 170 0
  557 0470 1C304BE2 		sub	r3, fp, #28
  558 0474 0100A0E3 		mov	r0, #1
  559 0478 0310A0E1 		mov	r1, r3
  560 047c FEFFFFEB 		bl	CyU3PSetEpConfig
  561 0480 0C000BE5 		str	r0, [fp, #-12]
- 173:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 562              		.loc 1 173 0
+ 171:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 562              		.loc 1 171 0
  563 0484 0C301BE5 		ldr	r3, [fp, #-12]
  564 0488 000053E3 		cmp	r3, #0
  565 048c 0500000A 		beq	.L27
- 174:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PSetEpConfig failed, Error code = %d\r\n", ap
- 566              		.loc 1 174 0
+ 172:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PSetEpConfig failed, Error code = %d\r\n", ap
+ 566              		.loc 1 172 0
  567 0490 0400A0E3 		mov	r0, #4
  568 0494 08119FE5 		ldr	r1, .L31+24
  569 0498 0C201BE5 		ldr	r2, [fp, #-12]
  570 049c FEFFFFEB 		bl	CyU3PDebugPrint
- 175:../cyfxconfigfpga.c ****         CyFxAppErrorHandler (apiRetStatus);
- 571              		.loc 1 175 0
+ 173:../cyfxconfigfpga.c ****         CyFxAppErrorHandler (apiRetStatus);
+ 571              		.loc 1 173 0
  572 04a0 0C001BE5 		ldr	r0, [fp, #-12]
  573 04a4 FEFFFFEB 		bl	CyFxAppErrorHandler
  574              	.L27:
- 176:../cyfxconfigfpga.c ****     }
- 177:../cyfxconfigfpga.c **** 
- 178:../cyfxconfigfpga.c ****     /* Create a DMA MANUAL channel for U2CPU transfer.
- 179:../cyfxconfigfpga.c ****      * DMA size is set based on the USB speed. */
- 180:../cyfxconfigfpga.c ****     dmaCfg.size  = size;
- 575              		.loc 1 180 0
+ 174:../cyfxconfigfpga.c ****     }
+ 175:../cyfxconfigfpga.c **** 
+ 176:../cyfxconfigfpga.c ****     /* Create a DMA MANUAL channel for U2CPU transfer.
+ 177:../cyfxconfigfpga.c ****      * DMA size is set based on the USB speed. */
+ 178:../cyfxconfigfpga.c ****     dmaCfg.size  = size;
+ 575              		.loc 1 178 0
  576 04a8 B6305BE1 		ldrh	r3, [fp, #-6]	@ movhi
  577 04ac B8334BE1 		strh	r3, [fp, #-56]	@ movhi
- 181:../cyfxconfigfpga.c ****     dmaCfg.count = CY_FX_SLFIFO_DMA_BUF_COUNT;
- 578              		.loc 1 181 0
+ 179:../cyfxconfigfpga.c ****     dmaCfg.count = CY_FX_SLFIFO_DMA_BUF_COUNT;
+ 578              		.loc 1 179 0
  579 04b0 1030A0E3 		mov	r3, #16
  580 04b4 B6334BE1 		strh	r3, [fp, #-54]	@ movhi
- 182:../cyfxconfigfpga.c ****     dmaCfg.prodSckId = CY_FX_PRODUCER_USB_SOCKET;
- 581              		.loc 1 182 0
+ 180:../cyfxconfigfpga.c ****     dmaCfg.prodSckId = CY_FX_PRODUCER_USB_SOCKET;
+ 581              		.loc 1 180 0
  582 04b8 E8309FE5 		ldr	r3, .L31+28
  583 04bc B4334BE1 		strh	r3, [fp, #-52]	@ movhi
- 183:../cyfxconfigfpga.c ****     dmaCfg.consSckId = CY_U3P_CPU_SOCKET_CONS;
- 584              		.loc 1 183 0
+ 181:../cyfxconfigfpga.c ****     dmaCfg.consSckId = CY_U3P_CPU_SOCKET_CONS;
+ 584              		.loc 1 181 0
  585 04c0 3F3CA0E3 		mov	r3, #16128
  586 04c4 B2334BE1 		strh	r3, [fp, #-50]	@ movhi
- 184:../cyfxconfigfpga.c ****     dmaCfg.dmaMode = CY_U3P_DMA_MODE_BYTE;
- 587              		.loc 1 184 0
+ 182:../cyfxconfigfpga.c ****     dmaCfg.dmaMode = CY_U3P_DMA_MODE_BYTE;
+ 587              		.loc 1 182 0
  588 04c8 0030A0E3 		mov	r3, #0
  589 04cc 28304BE5 		strb	r3, [fp, #-40]
- 185:../cyfxconfigfpga.c ****     /* Enabling the callback for produce event. */
- 186:../cyfxconfigfpga.c ****     dmaCfg.notification = 0;
- 590              		.loc 1 186 0
+ 183:../cyfxconfigfpga.c ****     /* Enabling the callback for produce event. */
+ 184:../cyfxconfigfpga.c ****     dmaCfg.notification = 0;
+ 590              		.loc 1 184 0
  591 04d0 0030A0E3 		mov	r3, #0
  592 04d4 24300BE5 		str	r3, [fp, #-36]
- 187:../cyfxconfigfpga.c ****     dmaCfg.cb = NULL;
- 593              		.loc 1 187 0
+ 185:../cyfxconfigfpga.c ****     dmaCfg.cb = NULL;
+ 593              		.loc 1 185 0
  594 04d8 0030A0E3 		mov	r3, #0
  595 04dc 20300BE5 		str	r3, [fp, #-32]
- 188:../cyfxconfigfpga.c ****     dmaCfg.prodHeader = 0;
- 596              		.loc 1 188 0
+ 186:../cyfxconfigfpga.c ****     dmaCfg.prodHeader = 0;
+ 596              		.loc 1 186 0
  597 04e0 0030A0E3 		mov	r3, #0
  598 04e4 BE324BE1 		strh	r3, [fp, #-46]	@ movhi
- 189:../cyfxconfigfpga.c ****     dmaCfg.prodFooter = 0;
- 599              		.loc 1 189 0
+ 187:../cyfxconfigfpga.c ****     dmaCfg.prodFooter = 0;
+ 599              		.loc 1 187 0
  600 04e8 0030A0E3 		mov	r3, #0
  601 04ec BC324BE1 		strh	r3, [fp, #-44]	@ movhi
- 190:../cyfxconfigfpga.c ****     dmaCfg.consHeader = 0;
- 602              		.loc 1 190 0
+ 188:../cyfxconfigfpga.c ****     dmaCfg.consHeader = 0;
+ 602              		.loc 1 188 0
  603 04f0 0030A0E3 		mov	r3, #0
  604 04f4 BA324BE1 		strh	r3, [fp, #-42]	@ movhi
- 191:../cyfxconfigfpga.c ****     dmaCfg.prodAvailCount = 0;
- 605              		.loc 1 191 0
+ 189:../cyfxconfigfpga.c ****     dmaCfg.prodAvailCount = 0;
+ 605              		.loc 1 189 0
  606 04f8 0030A0E3 		mov	r3, #0
  607 04fc B0334BE1 		strh	r3, [fp, #-48]	@ movhi
- 192:../cyfxconfigfpga.c **** 
- 193:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PDmaChannelCreate(&glChHandleUtoCPU, CY_U3P_DMA_TYPE_MANUAL_IN, &dmaCfg);
- 608              		.loc 1 193 0
+ 190:../cyfxconfigfpga.c **** 
+ 191:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PDmaChannelCreate(&glChHandleUtoCPU, CY_U3P_DMA_TYPE_MANUAL_IN, &dmaCfg);
+ 608              		.loc 1 191 0
  609 0500 38304BE2 		sub	r3, fp, #56
  610 0504 A0009FE5 		ldr	r0, .L31+32
  611 0508 0310A0E3 		mov	r1, #3
  612 050c 0320A0E1 		mov	r2, r3
  613 0510 FEFFFFEB 		bl	CyU3PDmaChannelCreate
  614 0514 0C000BE5 		str	r0, [fp, #-12]
- 194:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 615              		.loc 1 194 0
+ 192:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 615              		.loc 1 192 0
  616 0518 0C301BE5 		ldr	r3, [fp, #-12]
  617 051c 000053E3 		cmp	r3, #0
  618 0520 0500000A 		beq	.L28
- 195:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PDmaChannelCreate failed, Error code = %d\r\n
- 619              		.loc 1 195 0
+ 193:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PDmaChannelCreate failed, Error code = %d\r\n
+ 619              		.loc 1 193 0
  620 0524 0400A0E3 		mov	r0, #4
  621 0528 80109FE5 		ldr	r1, .L31+36
  622 052c 0C201BE5 		ldr	r2, [fp, #-12]
  623 0530 FEFFFFEB 		bl	CyU3PDebugPrint
- 196:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 624              		.loc 1 196 0
+ 194:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 624              		.loc 1 194 0
  625 0534 0C001BE5 		ldr	r0, [fp, #-12]
  626 0538 FEFFFFEB 		bl	CyFxAppErrorHandler
  627              	.L28:
- 197:../cyfxconfigfpga.c ****     }
- 198:../cyfxconfigfpga.c **** 
- 199:../cyfxconfigfpga.c ****     /* Flush the Endpoint memory */
- 200:../cyfxconfigfpga.c ****     CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
- 628              		.loc 1 200 0
+ 195:../cyfxconfigfpga.c ****     }
+ 196:../cyfxconfigfpga.c **** 
+ 197:../cyfxconfigfpga.c ****     /* Flush the Endpoint memory */
+ 198:../cyfxconfigfpga.c ****     CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
+ 628              		.loc 1 198 0
  629 053c 0100A0E3 		mov	r0, #1
  630 0540 FEFFFFEB 		bl	CyU3PUsbFlushEp
- 201:../cyfxconfigfpga.c **** 
- 202:../cyfxconfigfpga.c ****     /* Set DMA channel transfer size. */
- 203:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PDmaChannelSetXfer (&glChHandleUtoCPU, CY_FX_SLFIFO_DMA_TX_SIZE);
- 631              		.loc 1 203 0
+ 199:../cyfxconfigfpga.c **** 
+ 200:../cyfxconfigfpga.c ****     /* Set DMA channel transfer size. */
+ 201:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PDmaChannelSetXfer (&glChHandleUtoCPU, CY_FX_SLFIFO_DMA_TX_SIZE);
+ 631              		.loc 1 201 0
  632 0544 60009FE5 		ldr	r0, .L31+32
  633 0548 0010A0E3 		mov	r1, #0
  634 054c FEFFFFEB 		bl	CyU3PDmaChannelSetXfer
  635 0550 0C000BE5 		str	r0, [fp, #-12]
- 204:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 636              		.loc 1 204 0
+ 202:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 636              		.loc 1 202 0
  637 0554 0C301BE5 		ldr	r3, [fp, #-12]
  638 0558 000053E3 		cmp	r3, #0
  639 055c 0500000A 		beq	.L29
- 205:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PDmaChannelSetXfer Failed, Error code = %d\r\
- 640              		.loc 1 205 0
+ 203:../cyfxconfigfpga.c ****         CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rCyU3PDmaChannelSetXfer Failed, Error code = %d\r\
+ 640              		.loc 1 203 0
  641 0560 0400A0E3 		mov	r0, #4
  642 0564 48109FE5 		ldr	r1, .L31+40
  643 0568 0C201BE5 		ldr	r2, [fp, #-12]
  644 056c FEFFFFEB 		bl	CyU3PDebugPrint
- 206:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 645              		.loc 1 206 0
+ 204:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 645              		.loc 1 204 0
  646 0570 0C001BE5 		ldr	r0, [fp, #-12]
  647 0574 FEFFFFEB 		bl	CyFxAppErrorHandler
  648              	.L29:
- 207:../cyfxconfigfpga.c ****     }
- 208:../cyfxconfigfpga.c **** 
- 209:../cyfxconfigfpga.c ****     /* Update the status flag. */
- 210:../cyfxconfigfpga.c ****     glIsApplnActive = CyTrue;
- 649              		.loc 1 210 0
+ 205:../cyfxconfigfpga.c ****     }
+ 206:../cyfxconfigfpga.c **** 
+ 207:../cyfxconfigfpga.c ****     /* Update the status flag. */
+ 208:../cyfxconfigfpga.c ****     glIsApplnActive = CyTrue;
+ 649              		.loc 1 208 0
  650 0578 38309FE5 		ldr	r3, .L31+44
  651 057c 0120A0E3 		mov	r2, #1
  652 0580 002083E5 		str	r2, [r3]
- 211:../cyfxconfigfpga.c **** }
- 653              		.loc 1 211 0
+ 209:../cyfxconfigfpga.c **** }
+ 653              		.loc 1 209 0
  654 0584 04D04BE2 		sub	sp, fp, #4
  655              		@ sp needed
  656 0588 0088BDE8 		ldmfd	sp!, {fp, pc}
@@ -1002,14 +1000,14 @@
  676              		.global	CyFxConfigFpgaApplnStop
  678              	CyFxConfigFpgaApplnStop:
  679              	.LFB2:
- 212:../cyfxconfigfpga.c **** 
- 213:../cyfxconfigfpga.c **** /*
- 214:../cyfxconfigfpga.c ****  * CyFxConfigFpgaApplnStop:
- 215:../cyfxconfigfpga.c ****  * De-initializes the FX3 GPIO and SPI modules
- 216:../cyfxconfigfpga.c ****  * to allow reconfiguration of the I/O matrix.
- 217:../cyfxconfigfpga.c ****  * */
- 218:../cyfxconfigfpga.c **** void CyFxConfigFpgaApplnStop (void) {
- 680              		.loc 1 218 0
+ 210:../cyfxconfigfpga.c **** 
+ 211:../cyfxconfigfpga.c **** /*
+ 212:../cyfxconfigfpga.c ****  * CyFxConfigFpgaApplnStop:
+ 213:../cyfxconfigfpga.c ****  * De-initializes the FX3 GPIO and SPI modules
+ 214:../cyfxconfigfpga.c ****  * to allow reconfiguration of the I/O matrix.
+ 215:../cyfxconfigfpga.c ****  * */
+ 216:../cyfxconfigfpga.c **** void CyFxConfigFpgaApplnStop (void) {
+ 680              		.loc 1 216 0
  681              		.cfi_startproc
  682              		@ args = 0, pretend = 0, frame = 16
  683              		@ frame_needed = 1, uses_anonymous_args = 0
@@ -1022,60 +1020,60 @@
  690              	.LCFI5:
  691              		.cfi_def_cfa 11, 4
  692 05c4 10D04DE2 		sub	sp, sp, #16
- 219:../cyfxconfigfpga.c **** 	CyU3PEpConfig_t epCfg;
- 220:../cyfxconfigfpga.c **** 	CyU3PReturnStatus_t apiRetStatus = CY_U3P_SUCCESS;
- 693              		.loc 1 220 0
+ 217:../cyfxconfigfpga.c **** 	CyU3PEpConfig_t epCfg;
+ 218:../cyfxconfigfpga.c **** 	CyU3PReturnStatus_t apiRetStatus = CY_U3P_SUCCESS;
+ 693              		.loc 1 218 0
  694 05c8 0030A0E3 		mov	r3, #0
  695 05cc 08300BE5 		str	r3, [fp, #-8]
- 221:../cyfxconfigfpga.c **** 
- 222:../cyfxconfigfpga.c **** 
- 223:../cyfxconfigfpga.c **** 	CyU3PGpioDeInit();
- 696              		.loc 1 223 0
+ 219:../cyfxconfigfpga.c **** 
+ 220:../cyfxconfigfpga.c **** 
+ 221:../cyfxconfigfpga.c **** 	CyU3PGpioDeInit();
+ 696              		.loc 1 221 0
  697 05d0 FEFFFFEB 		bl	CyU3PGpioDeInit
- 224:../cyfxconfigfpga.c **** 	CyU3PSpiDeInit();
- 698              		.loc 1 224 0
+ 222:../cyfxconfigfpga.c **** 	CyU3PSpiDeInit();
+ 698              		.loc 1 222 0
  699 05d4 FEFFFFEB 		bl	CyU3PSpiDeInit
- 225:../cyfxconfigfpga.c **** 
- 226:../cyfxconfigfpga.c ****     /* Update the flag. */
- 227:../cyfxconfigfpga.c ****     glIsApplnActive = CyFalse;
- 700              		.loc 1 227 0
+ 223:../cyfxconfigfpga.c **** 
+ 224:../cyfxconfigfpga.c ****     /* Update the flag. */
+ 225:../cyfxconfigfpga.c ****     glIsApplnActive = CyFalse;
+ 700              		.loc 1 225 0
  701 05d8 28309FE5 		ldr	r3, .L34
  702 05dc 0020A0E3 		mov	r2, #0
  703 05e0 002083E5 		str	r2, [r3]
- 228:../cyfxconfigfpga.c **** 
- 229:../cyfxconfigfpga.c ****     CyU3PUsbGetEpSeqNum(CY_FX_EP_PRODUCER, &glEpSeqNum);
- 704              		.loc 1 229 0
+ 226:../cyfxconfigfpga.c **** 
+ 227:../cyfxconfigfpga.c ****     CyU3PUsbGetEpSeqNum(CY_FX_EP_PRODUCER, &glEpSeqNum);
+ 704              		.loc 1 227 0
  705 05e4 0100A0E3 		mov	r0, #1
  706 05e8 1C109FE5 		ldr	r1, .L34+4
  707 05ec FEFFFFEB 		bl	CyU3PUsbGetEpSeqNum
- 230:../cyfxconfigfpga.c **** 
- 231:../cyfxconfigfpga.c ****     /* Flush the endpoint memory */
- 232:../cyfxconfigfpga.c ****     CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
- 708              		.loc 1 232 0
+ 228:../cyfxconfigfpga.c **** 
+ 229:../cyfxconfigfpga.c ****     /* Flush the endpoint memory */
+ 230:../cyfxconfigfpga.c ****     CyU3PUsbFlushEp(CY_FX_EP_PRODUCER);
+ 708              		.loc 1 230 0
  709 05f0 0100A0E3 		mov	r0, #1
  710 05f4 FEFFFFEB 		bl	CyU3PUsbFlushEp
- 233:../cyfxconfigfpga.c **** 
- 234:../cyfxconfigfpga.c **** 
- 235:../cyfxconfigfpga.c ****     /* Destroy the channel */
- 236:../cyfxconfigfpga.c ****     CyU3PDmaChannelDestroy(&glChHandleUtoCPU);
- 711              		.loc 1 236 0
+ 231:../cyfxconfigfpga.c **** 
+ 232:../cyfxconfigfpga.c **** 
+ 233:../cyfxconfigfpga.c ****     /* Destroy the channel */
+ 234:../cyfxconfigfpga.c ****     CyU3PDmaChannelDestroy(&glChHandleUtoCPU);
+ 711              		.loc 1 234 0
  712 05f8 10009FE5 		ldr	r0, .L34+8
  713 05fc FEFFFFEB 		bl	CyU3PDmaChannelDestroy
- 237:../cyfxconfigfpga.c **** #if 0
- 238:../cyfxconfigfpga.c ****     /* Disable endpoints. */
- 239:../cyfxconfigfpga.c **** 	CyU3PMemSet ((uint8_t *)&epCfg, 0, sizeof (epCfg));
- 240:../cyfxconfigfpga.c **** 	epCfg.enable = CyFalse;
- 241:../cyfxconfigfpga.c **** 
- 242:../cyfxconfigfpga.c ****         /* Producer endpoint configuration. */
- 243:../cyfxconfigfpga.c **** 	apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
- 244:../cyfxconfigfpga.c **** 	if (apiRetStatus != CY_U3P_SUCCESS)
- 245:../cyfxconfigfpga.c **** 	{
- 246:../cyfxconfigfpga.c **** 		CyU3PDebugPrint (4, "\rCyU3PSetEpConfig failed, Error code = %d\r\n", apiRetStatus);
- 247:../cyfxconfigfpga.c **** 		CyFxAppErrorHandler (apiRetStatus);
- 248:../cyfxconfigfpga.c **** 	}
- 249:../cyfxconfigfpga.c **** #endif
- 250:../cyfxconfigfpga.c **** }
- 714              		.loc 1 250 0
+ 235:../cyfxconfigfpga.c **** #if 0
+ 236:../cyfxconfigfpga.c ****     /* Disable endpoints. */
+ 237:../cyfxconfigfpga.c **** 	CyU3PMemSet ((uint8_t *)&epCfg, 0, sizeof (epCfg));
+ 238:../cyfxconfigfpga.c **** 	epCfg.enable = CyFalse;
+ 239:../cyfxconfigfpga.c **** 
+ 240:../cyfxconfigfpga.c ****         /* Producer endpoint configuration. */
+ 241:../cyfxconfigfpga.c **** 	apiRetStatus = CyU3PSetEpConfig(CY_FX_EP_PRODUCER, &epCfg);
+ 242:../cyfxconfigfpga.c **** 	if (apiRetStatus != CY_U3P_SUCCESS)
+ 243:../cyfxconfigfpga.c **** 	{
+ 244:../cyfxconfigfpga.c **** 		CyU3PDebugPrint (4, "\rCyU3PSetEpConfig failed, Error code = %d\r\n", apiRetStatus);
+ 245:../cyfxconfigfpga.c **** 		CyFxAppErrorHandler (apiRetStatus);
+ 246:../cyfxconfigfpga.c **** 	}
+ 247:../cyfxconfigfpga.c **** #endif
+ 248:../cyfxconfigfpga.c **** }
+ 714              		.loc 1 248 0
  715 0600 04D04BE2 		sub	sp, fp, #4
  716              		@ sp needed
  717 0604 0088BDE8 		ldmfd	sp!, {fp, pc}
@@ -1203,15 +1201,15 @@
  777              		.global	CyFxConfigFpgaApplnInit
  779              	CyFxConfigFpgaApplnInit:
  780              	.LFB3:
- 251:../cyfxconfigfpga.c **** 
- 252:../cyfxconfigfpga.c **** /*
- 253:../cyfxconfigfpga.c ****  * CyFxConfigFpgaApplnInit:
- 254:../cyfxconfigfpga.c ****  * 		1. Initializes the FX3 GPIO and SPI modules.
- 255:../cyfxconfigfpga.c ****  * 		2. Configure GPIO[50] and GPIO[52] as input signals.
- 256:../cyfxconfigfpga.c ****  * 		3. Initializes the FX3 USB block for enumeration.
- 257:../cyfxconfigfpga.c ****  * */
- 258:../cyfxconfigfpga.c **** void CyFxConfigFpgaApplnInit (void){
- 781              		.loc 1 258 0
+ 249:../cyfxconfigfpga.c **** 
+ 250:../cyfxconfigfpga.c **** /*
+ 251:../cyfxconfigfpga.c ****  * CyFxConfigFpgaApplnInit:
+ 252:../cyfxconfigfpga.c ****  * 		1. Initializes the FX3 GPIO and SPI modules.
+ 253:../cyfxconfigfpga.c ****  * 		2. Configure GPIO[50] and GPIO[52] as input signals.
+ 254:../cyfxconfigfpga.c ****  * 		3. Initializes the FX3 USB block for enumeration.
+ 255:../cyfxconfigfpga.c ****  * */
+ 256:../cyfxconfigfpga.c **** void CyFxConfigFpgaApplnInit (void){
+ 781              		.loc 1 256 0
  782              		.cfi_startproc
  783              		@ args = 0, pretend = 0, frame = 64
  784              		@ frame_needed = 1, uses_anonymous_args = 0
@@ -1224,586 +1222,586 @@
  791              	.LCFI7:
  792              		.cfi_def_cfa 11, 4
  793 061c 40D04DE2 		sub	sp, sp, #64
- 259:../cyfxconfigfpga.c **** 	CyU3PGpioClock_t gpioClock;
- 260:../cyfxconfigfpga.c ****     CyU3PGpioSimpleConfig_t gpioConfig;
- 261:../cyfxconfigfpga.c ****     CyU3PSpiConfig_t spiConfig;
- 262:../cyfxconfigfpga.c ****     CyU3PReturnStatus_t apiRetStatus = CY_U3P_SUCCESS;
- 794              		.loc 1 262 0
+ 257:../cyfxconfigfpga.c **** 	CyU3PGpioClock_t gpioClock;
+ 258:../cyfxconfigfpga.c ****     CyU3PGpioSimpleConfig_t gpioConfig;
+ 259:../cyfxconfigfpga.c ****     CyU3PSpiConfig_t spiConfig;
+ 260:../cyfxconfigfpga.c ****     CyU3PReturnStatus_t apiRetStatus = CY_U3P_SUCCESS;
+ 794              		.loc 1 260 0
  795 0620 0030A0E3 		mov	r3, #0
  796 0624 08300BE5 		str	r3, [fp, #-8]
- 263:../cyfxconfigfpga.c **** 
- 264:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PEventCreate(&glFxConfigFpgaAppEvent);
- 797              		.loc 1 264 0
+ 261:../cyfxconfigfpga.c **** 
+ 262:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PEventCreate(&glFxConfigFpgaAppEvent);
+ 797              		.loc 1 262 0
  798 0628 84049FE5 		ldr	r0, .L55
  799 062c 0010A0E3 		mov	r1, #0
  800 0630 2820A0E3 		mov	r2, #40
  801 0634 FEFFFFEB 		bl	_txe_event_flags_create
  802 0638 08000BE5 		str	r0, [fp, #-8]
- 265:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS)	{
- 803              		.loc 1 265 0
+ 263:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS)	{
+ 803              		.loc 1 263 0
  804 063c 08301BE5 		ldr	r3, [fp, #-8]
  805 0640 000053E3 		cmp	r3, #0
  806 0644 0300000A 		beq	.L37
- 266:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rEvent create failed, Error Code = %d\r\n",apiRetStat
- 807              		.loc 1 266 0
+ 264:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rEvent create failed, Error Code = %d\r\n",apiRetStat
+ 807              		.loc 1 264 0
  808 0648 0400A0E3 		mov	r0, #4
  809 064c 64149FE5 		ldr	r1, .L55+4
  810 0650 08201BE5 		ldr	r2, [fp, #-8]
  811 0654 FEFFFFEB 		bl	CyU3PDebugPrint
  812              	.L37:
- 267:../cyfxconfigfpga.c **** 	}
- 268:../cyfxconfigfpga.c **** 
- 269:../cyfxconfigfpga.c ****     /* Start the SPI module and configure the master. */
- 270:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSpiInit();
- 813              		.loc 1 270 0
+ 265:../cyfxconfigfpga.c **** 	}
+ 266:../cyfxconfigfpga.c **** 
+ 267:../cyfxconfigfpga.c ****     /* Start the SPI module and configure the master. */
+ 268:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSpiInit();
+ 813              		.loc 1 268 0
  814 0658 FEFFFFEB 		bl	CyU3PSpiInit
  815 065c 08000BE5 		str	r0, [fp, #-8]
- 271:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 816              		.loc 1 271 0
+ 269:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 816              		.loc 1 269 0
  817 0660 08301BE5 		ldr	r3, [fp, #-8]
  818 0664 000053E3 		cmp	r3, #0
  819 0668 0300000A 		beq	.L38
- 272:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rSPI init failed, Error Code = %d\r\n",apiRetStatus);
- 820              		.loc 1 272 0
+ 270:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rSPI init failed, Error Code = %d\r\n",apiRetStatus);
+ 820              		.loc 1 270 0
  821 066c 0400A0E3 		mov	r0, #4
  822 0670 44149FE5 		ldr	r1, .L55+8
  823 0674 08201BE5 		ldr	r2, [fp, #-8]
  824 0678 FEFFFFEB 		bl	CyU3PDebugPrint
  825              	.L38:
- 273:../cyfxconfigfpga.c ****     }
- 274:../cyfxconfigfpga.c **** 
- 275:../cyfxconfigfpga.c ****     /* Start the SPI master block. Run the SPI clock at 25MHz
- 276:../cyfxconfigfpga.c ****      * and configure the word length to 8 bits. Also configure
- 277:../cyfxconfigfpga.c ****      * the slave select using FW. */
- 278:../cyfxconfigfpga.c ****     CyU3PMemSet ((uint8_t *)&spiConfig, 0, sizeof(spiConfig));
- 826              		.loc 1 278 0
+ 271:../cyfxconfigfpga.c ****     }
+ 272:../cyfxconfigfpga.c **** 
+ 273:../cyfxconfigfpga.c ****     /* Start the SPI master block. Run the SPI clock at 25MHz
+ 274:../cyfxconfigfpga.c ****      * and configure the word length to 8 bits. Also configure
+ 275:../cyfxconfigfpga.c ****      * the slave select using FW. */
+ 276:../cyfxconfigfpga.c ****     CyU3PMemSet ((uint8_t *)&spiConfig, 0, sizeof(spiConfig));
+ 826              		.loc 1 276 0
  827 067c 44304BE2 		sub	r3, fp, #68
  828 0680 0300A0E1 		mov	r0, r3
  829 0684 0010A0E3 		mov	r1, #0
  830 0688 1C20A0E3 		mov	r2, #28
  831 068c FEFFFFEB 		bl	CyU3PMemSet
- 279:../cyfxconfigfpga.c ****     spiConfig.isLsbFirst = CyFalse;
- 832              		.loc 1 279 0
+ 277:../cyfxconfigfpga.c ****     spiConfig.isLsbFirst = CyFalse;
+ 832              		.loc 1 277 0
  833 0690 0030A0E3 		mov	r3, #0
  834 0694 44300BE5 		str	r3, [fp, #-68]
- 280:../cyfxconfigfpga.c ****     spiConfig.cpol       = CyTrue;
- 835              		.loc 1 280 0
+ 278:../cyfxconfigfpga.c ****     spiConfig.cpol       = CyTrue;
+ 835              		.loc 1 278 0
  836 0698 0130A0E3 		mov	r3, #1
  837 069c 40300BE5 		str	r3, [fp, #-64]
- 281:../cyfxconfigfpga.c ****     spiConfig.ssnPol     = CyFalse;
- 838              		.loc 1 281 0
+ 279:../cyfxconfigfpga.c ****     spiConfig.ssnPol     = CyFalse;
+ 838              		.loc 1 279 0
  839 06a0 0030A0E3 		mov	r3, #0
  840 06a4 38300BE5 		str	r3, [fp, #-56]
- 282:../cyfxconfigfpga.c ****     spiConfig.cpha       = CyTrue;
- 841              		.loc 1 282 0
+ 280:../cyfxconfigfpga.c ****     spiConfig.cpha       = CyTrue;
+ 841              		.loc 1 280 0
  842 06a8 0130A0E3 		mov	r3, #1
  843 06ac 3C300BE5 		str	r3, [fp, #-60]
- 283:../cyfxconfigfpga.c ****     spiConfig.leadTime   = CY_U3P_SPI_SSN_LAG_LEAD_HALF_CLK;
- 844              		.loc 1 283 0
+ 281:../cyfxconfigfpga.c ****     spiConfig.leadTime   = CY_U3P_SPI_SSN_LAG_LEAD_HALF_CLK;
+ 844              		.loc 1 281 0
  845 06b0 0130A0E3 		mov	r3, #1
  846 06b4 33304BE5 		strb	r3, [fp, #-51]
- 284:../cyfxconfigfpga.c ****     spiConfig.lagTime    = CY_U3P_SPI_SSN_LAG_LEAD_HALF_CLK;
- 847              		.loc 1 284 0
+ 282:../cyfxconfigfpga.c ****     spiConfig.lagTime    = CY_U3P_SPI_SSN_LAG_LEAD_HALF_CLK;
+ 847              		.loc 1 282 0
  848 06b8 0130A0E3 		mov	r3, #1
  849 06bc 32304BE5 		strb	r3, [fp, #-50]
- 285:../cyfxconfigfpga.c ****     spiConfig.ssnCtrl    = CY_U3P_SPI_SSN_CTRL_FW;
- 850              		.loc 1 285 0
+ 283:../cyfxconfigfpga.c ****     spiConfig.ssnCtrl    = CY_U3P_SPI_SSN_CTRL_FW;
+ 850              		.loc 1 283 0
  851 06c0 0030A0E3 		mov	r3, #0
  852 06c4 34304BE5 		strb	r3, [fp, #-52]
- 286:../cyfxconfigfpga.c ****     spiConfig.clock      = 25000000;
- 853              		.loc 1 286 0
+ 284:../cyfxconfigfpga.c ****     spiConfig.clock      = 25000000;
+ 853              		.loc 1 284 0
  854 06c8 F0339FE5 		ldr	r3, .L55+12
  855 06cc 30300BE5 		str	r3, [fp, #-48]
- 287:../cyfxconfigfpga.c ****     spiConfig.wordLen    = 8;
- 856              		.loc 1 287 0
+ 285:../cyfxconfigfpga.c ****     spiConfig.wordLen    = 8;
+ 856              		.loc 1 285 0
  857 06d0 0830A0E3 		mov	r3, #8
  858 06d4 2C304BE5 		strb	r3, [fp, #-44]
- 288:../cyfxconfigfpga.c **** 
- 289:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSpiSetConfig (&spiConfig, NULL);
- 859              		.loc 1 289 0
+ 286:../cyfxconfigfpga.c **** 
+ 287:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PSpiSetConfig (&spiConfig, NULL);
+ 859              		.loc 1 287 0
  860 06d8 44304BE2 		sub	r3, fp, #68
  861 06dc 0300A0E1 		mov	r0, r3
  862 06e0 0010A0E3 		mov	r1, #0
  863 06e4 FEFFFFEB 		bl	CyU3PSpiSetConfig
  864 06e8 08000BE5 		str	r0, [fp, #-8]
- 290:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 865              		.loc 1 290 0
+ 288:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 865              		.loc 1 288 0
  866 06ec 08301BE5 		ldr	r3, [fp, #-8]
  867 06f0 000053E3 		cmp	r3, #0
  868 06f4 0300000A 		beq	.L39
- 291:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rSPI config failed, Error Code = %d\r\n",apiRetStatus
- 869              		.loc 1 291 0
+ 289:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (CY_FX_DEBUG_PRIORITY, "\rSPI config failed, Error Code = %d\r\n",apiRetStatus
+ 869              		.loc 1 289 0
  870 06f8 0400A0E3 		mov	r0, #4
  871 06fc C0139FE5 		ldr	r1, .L55+16
  872 0700 08201BE5 		ldr	r2, [fp, #-8]
  873 0704 FEFFFFEB 		bl	CyU3PDebugPrint
  874              	.L39:
- 292:../cyfxconfigfpga.c ****     }
- 293:../cyfxconfigfpga.c **** 
+ 290:../cyfxconfigfpga.c ****     }
+ 291:../cyfxconfigfpga.c **** 
+ 292:../cyfxconfigfpga.c ****     /******************/
+ 293:../cyfxconfigfpga.c ****     /* Configure GPIO */
  294:../cyfxconfigfpga.c ****     /******************/
- 295:../cyfxconfigfpga.c ****     /* Configure GPIO */
- 296:../cyfxconfigfpga.c ****     /******************/
- 297:../cyfxconfigfpga.c **** 
- 298:../cyfxconfigfpga.c ****     /* Init the GPIO module */
- 299:../cyfxconfigfpga.c ****     gpioClock.fastClkDiv = 2;
- 875              		.loc 1 299 0
+ 295:../cyfxconfigfpga.c **** 
+ 296:../cyfxconfigfpga.c ****     /* Init the GPIO module */
+ 297:../cyfxconfigfpga.c ****     gpioClock.fastClkDiv = 2;
+ 875              		.loc 1 297 0
  876 0708 0230A0E3 		mov	r3, #2
  877 070c 14304BE5 		strb	r3, [fp, #-20]
- 300:../cyfxconfigfpga.c ****     gpioClock.slowClkDiv = 0;
- 878              		.loc 1 300 0
+ 298:../cyfxconfigfpga.c ****     gpioClock.slowClkDiv = 0;
+ 878              		.loc 1 298 0
  879 0710 0030A0E3 		mov	r3, #0
  880 0714 13304BE5 		strb	r3, [fp, #-19]
- 301:../cyfxconfigfpga.c ****     gpioClock.simpleDiv = CY_U3P_GPIO_SIMPLE_DIV_BY_2;
- 881              		.loc 1 301 0
+ 299:../cyfxconfigfpga.c ****     gpioClock.simpleDiv = CY_U3P_GPIO_SIMPLE_DIV_BY_2;
+ 881              		.loc 1 299 0
  882 0718 0030A0E3 		mov	r3, #0
  883 071c 0C304BE5 		strb	r3, [fp, #-12]
- 302:../cyfxconfigfpga.c ****     gpioClock.clkSrc = CY_U3P_SYS_CLK;
- 884              		.loc 1 302 0
+ 300:../cyfxconfigfpga.c ****     gpioClock.clkSrc = CY_U3P_SYS_CLK;
+ 884              		.loc 1 300 0
  885 0720 0330A0E3 		mov	r3, #3
  886 0724 0B304BE5 		strb	r3, [fp, #-11]
- 303:../cyfxconfigfpga.c ****     gpioClock.halfDiv = 0;
- 887              		.loc 1 303 0
+ 301:../cyfxconfigfpga.c ****     gpioClock.halfDiv = 0;
+ 887              		.loc 1 301 0
  888 0728 0030A0E3 		mov	r3, #0
  889 072c 10300BE5 		str	r3, [fp, #-16]
- 304:../cyfxconfigfpga.c **** 
- 305:../cyfxconfigfpga.c ****     /* Initialize Gpio interface */
- 306:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioInit(&gpioClock, NULL);
- 890              		.loc 1 306 0
+ 302:../cyfxconfigfpga.c **** 
+ 303:../cyfxconfigfpga.c ****     /* Initialize Gpio interface */
+ 304:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioInit(&gpioClock, NULL);
+ 890              		.loc 1 304 0
  891 0730 14304BE2 		sub	r3, fp, #20
  892 0734 0300A0E1 		mov	r0, r3
  893 0738 0010A0E3 		mov	r1, #0
  894 073c FEFFFFEB 		bl	CyU3PGpioInit
  895 0740 08000BE5 		str	r0, [fp, #-8]
- 307:../cyfxconfigfpga.c ****     if (apiRetStatus != 0) {
- 896              		.loc 1 307 0
+ 305:../cyfxconfigfpga.c ****     if (apiRetStatus != 0) {
+ 896              		.loc 1 305 0
  897 0744 08301BE5 		ldr	r3, [fp, #-8]
  898 0748 000053E3 		cmp	r3, #0
  899 074c 0500000A 		beq	.L40
- 308:../cyfxconfigfpga.c ****     	/* Error Handling */
- 309:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rGPIO Init failed, Error Code = %d\r\n",apiRetStatus);
- 900              		.loc 1 309 0
+ 306:../cyfxconfigfpga.c ****     	/* Error Handling */
+ 307:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rGPIO Init failed, Error Code = %d\r\n",apiRetStatus);
+ 900              		.loc 1 307 0
  901 0750 0400A0E3 		mov	r0, #4
  902 0754 6C139FE5 		ldr	r1, .L55+20
  903 0758 08201BE5 		ldr	r2, [fp, #-8]
  904 075c FEFFFFEB 		bl	CyU3PDebugPrint
- 310:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
- 905              		.loc 1 310 0
+ 308:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
+ 905              		.loc 1 308 0
  906 0760 08001BE5 		ldr	r0, [fp, #-8]
  907 0764 FEFFFFEB 		bl	CyFxAppErrorHandler
  908              	.L40:
- 311:../cyfxconfigfpga.c ****     }
- 312:../cyfxconfigfpga.c **** 
- 313:../cyfxconfigfpga.c ****     /* Configure GPIO 52 as input */
- 314:../cyfxconfigfpga.c ****     gpioConfig.outValue = CyTrue;
- 909              		.loc 1 314 0
+ 309:../cyfxconfigfpga.c ****     }
+ 310:../cyfxconfigfpga.c **** 
+ 311:../cyfxconfigfpga.c ****     /* Configure GPIO 52 as input */
+ 312:../cyfxconfigfpga.c ****     gpioConfig.outValue = CyTrue;
+ 909              		.loc 1 312 0
  910 0768 0130A0E3 		mov	r3, #1
  911 076c 28300BE5 		str	r3, [fp, #-40]
- 315:../cyfxconfigfpga.c ****     gpioConfig.inputEn = CyTrue;
- 912              		.loc 1 315 0
+ 313:../cyfxconfigfpga.c ****     gpioConfig.inputEn = CyTrue;
+ 912              		.loc 1 313 0
  913 0770 0130A0E3 		mov	r3, #1
  914 0774 1C300BE5 		str	r3, [fp, #-28]
- 316:../cyfxconfigfpga.c ****     gpioConfig.driveLowEn = CyFalse;
- 915              		.loc 1 316 0
+ 314:../cyfxconfigfpga.c ****     gpioConfig.driveLowEn = CyFalse;
+ 915              		.loc 1 314 0
  916 0778 0030A0E3 		mov	r3, #0
  917 077c 24300BE5 		str	r3, [fp, #-36]
- 317:../cyfxconfigfpga.c ****     gpioConfig.driveHighEn = CyFalse;
- 918              		.loc 1 317 0
+ 315:../cyfxconfigfpga.c ****     gpioConfig.driveHighEn = CyFalse;
+ 918              		.loc 1 315 0
  919 0780 0030A0E3 		mov	r3, #0
  920 0784 20300BE5 		str	r3, [fp, #-32]
- 318:../cyfxconfigfpga.c ****     gpioConfig.intrMode = CY_U3P_GPIO_INTR_BOTH_EDGE;
- 921              		.loc 1 318 0
+ 316:../cyfxconfigfpga.c ****     gpioConfig.intrMode = CY_U3P_GPIO_INTR_BOTH_EDGE;
+ 921              		.loc 1 316 0
  922 0788 0330A0E3 		mov	r3, #3
  923 078c 18304BE5 		strb	r3, [fp, #-24]
- 319:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioSetSimpleConfig(FPGA_INIT_B, &gpioConfig);
- 924              		.loc 1 319 0
+ 317:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioSetSimpleConfig(FPGA_INIT_B, &gpioConfig);
+ 924              		.loc 1 317 0
  925 0790 28304BE2 		sub	r3, fp, #40
  926 0794 3400A0E3 		mov	r0, #52
  927 0798 0310A0E1 		mov	r1, r3
  928 079c FEFFFFEB 		bl	CyU3PGpioSetSimpleConfig
  929 07a0 08000BE5 		str	r0, [fp, #-8]
- 320:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 930              		.loc 1 320 0
+ 318:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 930              		.loc 1 318 0
  931 07a4 08301BE5 		ldr	r3, [fp, #-8]
  932 07a8 000053E3 		cmp	r3, #0
  933 07ac 0500000A 		beq	.L41
- 321:../cyfxconfigfpga.c ****     	/* Error handling */
- 322:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PGpioSetSimpleConfig failed, error code = %d\r\n", apiRetStatus);
- 934              		.loc 1 322 0
+ 319:../cyfxconfigfpga.c ****     	/* Error handling */
+ 320:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PGpioSetSimpleConfig failed, error code = %d\r\n", apiRetStatus);
+ 934              		.loc 1 320 0
  935 07b0 0400A0E3 		mov	r0, #4
  936 07b4 10139FE5 		ldr	r1, .L55+24
  937 07b8 08201BE5 		ldr	r2, [fp, #-8]
  938 07bc FEFFFFEB 		bl	CyU3PDebugPrint
- 323:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
- 939              		.loc 1 323 0
+ 321:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
+ 939              		.loc 1 321 0
  940 07c0 08001BE5 		ldr	r0, [fp, #-8]
  941 07c4 FEFFFFEB 		bl	CyFxAppErrorHandler
  942              	.L41:
- 324:../cyfxconfigfpga.c ****     }
- 325:../cyfxconfigfpga.c **** 
- 326:../cyfxconfigfpga.c ****     /* Configure GPIO 50 as input with interrupt enabled for both edges */
- 327:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioSetSimpleConfig(FPGA_DONE, &gpioConfig);
- 943              		.loc 1 327 0
+ 322:../cyfxconfigfpga.c ****     }
+ 323:../cyfxconfigfpga.c **** 
+ 324:../cyfxconfigfpga.c ****     /* Configure GPIO 50 as input with interrupt enabled for both edges */
+ 325:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PGpioSetSimpleConfig(FPGA_DONE, &gpioConfig);
+ 943              		.loc 1 325 0
  944 07c8 28304BE2 		sub	r3, fp, #40
  945 07cc 3200A0E3 		mov	r0, #50
  946 07d0 0310A0E1 		mov	r1, r3
  947 07d4 FEFFFFEB 		bl	CyU3PGpioSetSimpleConfig
  948 07d8 08000BE5 		str	r0, [fp, #-8]
- 328:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 949              		.loc 1 328 0
+ 326:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 949              		.loc 1 326 0
  950 07dc 08301BE5 		ldr	r3, [fp, #-8]
  951 07e0 000053E3 		cmp	r3, #0
  952 07e4 0500000A 		beq	.L42
- 329:../cyfxconfigfpga.c ****     	/* Error handling */
- 330:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PGpioSetSimpleConfig failed, error code = %d\r\n", apiRetStatus);
- 953              		.loc 1 330 0
+ 327:../cyfxconfigfpga.c ****     	/* Error handling */
+ 328:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PGpioSetSimpleConfig failed, error code = %d\r\n", apiRetStatus);
+ 953              		.loc 1 328 0
  954 07e8 0400A0E3 		mov	r0, #4
  955 07ec D8129FE5 		ldr	r1, .L55+24
  956 07f0 08201BE5 		ldr	r2, [fp, #-8]
  957 07f4 FEFFFFEB 		bl	CyU3PDebugPrint
- 331:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
- 958              		.loc 1 331 0
+ 329:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
+ 958              		.loc 1 329 0
  959 07f8 08001BE5 		ldr	r0, [fp, #-8]
  960 07fc FEFFFFEB 		bl	CyFxAppErrorHandler
  961              	.L42:
- 332:../cyfxconfigfpga.c ****     }
- 333:../cyfxconfigfpga.c **** 
- 334:../cyfxconfigfpga.c **** 
+ 330:../cyfxconfigfpga.c ****     }
+ 331:../cyfxconfigfpga.c **** 
+ 332:../cyfxconfigfpga.c **** 
+ 333:../cyfxconfigfpga.c ****     /************************/
+ 334:../cyfxconfigfpga.c ****     /* Configure GPIO end	*/
  335:../cyfxconfigfpga.c ****     /************************/
- 336:../cyfxconfigfpga.c ****     /* Configure GPIO end	*/
- 337:../cyfxconfigfpga.c ****     /************************/
- 338:../cyfxconfigfpga.c **** 
- 339:../cyfxconfigfpga.c ****     /* Start the USB functionality. */
- 340:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbStart();
- 962              		.loc 1 340 0
+ 336:../cyfxconfigfpga.c **** 
+ 337:../cyfxconfigfpga.c ****     /* Start the USB functionality. */
+ 338:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbStart();
+ 962              		.loc 1 338 0
  963 0800 FEFFFFEB 		bl	CyU3PUsbStart
  964 0804 08000BE5 		str	r0, [fp, #-8]
- 341:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 965              		.loc 1 341 0
+ 339:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 965              		.loc 1 339 0
  966 0808 08301BE5 		ldr	r3, [fp, #-8]
  967 080c 000053E3 		cmp	r3, #0
  968 0810 0500000A 		beq	.L43
- 342:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PUsbStart failed to Start, Error code = %d\r\n", apiRetStatus);
- 969              		.loc 1 342 0
+ 340:../cyfxconfigfpga.c ****     	CyU3PDebugPrint (4, "\rCyU3PUsbStart failed to Start, Error code = %d\r\n", apiRetStatus);
+ 969              		.loc 1 340 0
  970 0814 0400A0E3 		mov	r0, #4
  971 0818 B0129FE5 		ldr	r1, .L55+28
  972 081c 08201BE5 		ldr	r2, [fp, #-8]
  973 0820 FEFFFFEB 		bl	CyU3PDebugPrint
- 343:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
- 974              		.loc 1 343 0
+ 341:../cyfxconfigfpga.c ****     	CyFxAppErrorHandler(apiRetStatus);
+ 974              		.loc 1 341 0
  975 0824 08001BE5 		ldr	r0, [fp, #-8]
  976 0828 FEFFFFEB 		bl	CyFxAppErrorHandler
  977              	.L43:
- 344:../cyfxconfigfpga.c ****     }
- 345:../cyfxconfigfpga.c **** 
- 346:../cyfxconfigfpga.c ****     /* The fast enumeration is the easiest way to setup a USB connection,
- 347:../cyfxconfigfpga.c ****      * where all enumeration phase is handled by the library. Only the
- 348:../cyfxconfigfpga.c ****      * class / vendor requests need to be handled by the application. */
- 349:../cyfxconfigfpga.c ****     CyU3PUsbRegisterSetupCallback(CyFxSlFifoApplnUSBSetupCB, CyTrue);
- 978              		.loc 1 349 0
+ 342:../cyfxconfigfpga.c ****     }
+ 343:../cyfxconfigfpga.c **** 
+ 344:../cyfxconfigfpga.c ****     /* The fast enumeration is the easiest way to setup a USB connection,
+ 345:../cyfxconfigfpga.c ****      * where all enumeration phase is handled by the library. Only the
+ 346:../cyfxconfigfpga.c ****      * class / vendor requests need to be handled by the application. */
+ 347:../cyfxconfigfpga.c ****     CyU3PUsbRegisterSetupCallback(CyFxSlFifoApplnUSBSetupCB, CyTrue);
+ 978              		.loc 1 347 0
  979 082c A0029FE5 		ldr	r0, .L55+32
  980 0830 0110A0E3 		mov	r1, #1
  981 0834 FEFFFFEB 		bl	CyU3PUsbRegisterSetupCallback
- 350:../cyfxconfigfpga.c **** 
- 351:../cyfxconfigfpga.c ****     /* Setup the callback to handle the USB events. */
- 352:../cyfxconfigfpga.c ****     CyU3PUsbRegisterEventCallback(CyFxSlFifoApplnUSBEventCB);
- 982              		.loc 1 352 0
+ 348:../cyfxconfigfpga.c **** 
+ 349:../cyfxconfigfpga.c ****     /* Setup the callback to handle the USB events. */
+ 350:../cyfxconfigfpga.c ****     CyU3PUsbRegisterEventCallback(CyFxSlFifoApplnUSBEventCB);
+ 982              		.loc 1 350 0
  983 0838 98029FE5 		ldr	r0, .L55+36
  984 083c FEFFFFEB 		bl	CyU3PUsbRegisterEventCallback
- 353:../cyfxconfigfpga.c **** 
- 354:../cyfxconfigfpga.c ****     /* Register a callback to handle LPM requests from the USB 3.0 host. */
- 355:../cyfxconfigfpga.c ****     CyU3PUsbRegisterLPMRequestCallback(CyFxApplnLPMRqtCB);
- 985              		.loc 1 355 0
+ 351:../cyfxconfigfpga.c **** 
+ 352:../cyfxconfigfpga.c ****     /* Register a callback to handle LPM requests from the USB 3.0 host. */
+ 353:../cyfxconfigfpga.c ****     CyU3PUsbRegisterLPMRequestCallback(CyFxApplnLPMRqtCB);
+ 985              		.loc 1 353 0
  986 0840 94029FE5 		ldr	r0, .L55+40
  987 0844 FEFFFFEB 		bl	CyU3PUsbRegisterLPMRequestCallback
+ 354:../cyfxconfigfpga.c **** 
+ 355:../cyfxconfigfpga.c ****     /* Set the USB Enumeration descriptors */
  356:../cyfxconfigfpga.c **** 
- 357:../cyfxconfigfpga.c ****     /* Set the USB Enumeration descriptors */
- 358:../cyfxconfigfpga.c **** 
- 359:../cyfxconfigfpga.c ****     /* Super speed device descriptor. */
- 360:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_DEVICE_DESCR, NULL, (uint8_t *)CyFxUSB30Device
- 988              		.loc 1 360 0
+ 357:../cyfxconfigfpga.c ****     /* Super speed device descriptor. */
+ 358:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_DEVICE_DESCR, NULL, (uint8_t *)CyFxUSB30Device
+ 988              		.loc 1 358 0
  989 0848 0000A0E3 		mov	r0, #0
  990 084c 0010A0E3 		mov	r1, #0
  991 0850 88229FE5 		ldr	r2, .L55+44
  992 0854 FEFFFFEB 		bl	CyU3PUsbSetDesc
  993 0858 08000BE5 		str	r0, [fp, #-8]
- 361:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 994              		.loc 1 361 0
+ 359:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 994              		.loc 1 359 0
  995 085c 08301BE5 		ldr	r3, [fp, #-8]
  996 0860 000053E3 		cmp	r3, #0
  997 0864 0500000A 		beq	.L44
- 362:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device descriptor failed, Error code = %d\r\n", apiRetStatus
- 998              		.loc 1 362 0
+ 360:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device descriptor failed, Error code = %d\r\n", apiRetStatus
+ 998              		.loc 1 360 0
  999 0868 0400A0E3 		mov	r0, #4
  1000 086c 70129FE5 		ldr	r1, .L55+48
  1001 0870 08201BE5 		ldr	r2, [fp, #-8]
  1002 0874 FEFFFFEB 		bl	CyU3PDebugPrint
- 363:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1003              		.loc 1 363 0
+ 361:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1003              		.loc 1 361 0
  1004 0878 08001BE5 		ldr	r0, [fp, #-8]
  1005 087c FEFFFFEB 		bl	CyFxAppErrorHandler
  1006              	.L44:
- 364:../cyfxconfigfpga.c ****     }
- 365:../cyfxconfigfpga.c **** 
- 366:../cyfxconfigfpga.c ****     /* High speed device descriptor. */
- 367:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_HS_DEVICE_DESCR, NULL, (uint8_t *)CyFxUSB20Device
- 1007              		.loc 1 367 0
+ 362:../cyfxconfigfpga.c ****     }
+ 363:../cyfxconfigfpga.c **** 
+ 364:../cyfxconfigfpga.c ****     /* High speed device descriptor. */
+ 365:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_HS_DEVICE_DESCR, NULL, (uint8_t *)CyFxUSB20Device
+ 1007              		.loc 1 365 0
  1008 0880 0100A0E3 		mov	r0, #1
  1009 0884 0010A0E3 		mov	r1, #0
  1010 0888 58229FE5 		ldr	r2, .L55+52
  1011 088c FEFFFFEB 		bl	CyU3PUsbSetDesc
  1012 0890 08000BE5 		str	r0, [fp, #-8]
- 368:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1013              		.loc 1 368 0
+ 366:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1013              		.loc 1 366 0
  1014 0894 08301BE5 		ldr	r3, [fp, #-8]
  1015 0898 000053E3 		cmp	r3, #0
  1016 089c 0500000A 		beq	.L45
- 369:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device descriptor failed, Error code = %d\r\n", apiRetStatus
- 1017              		.loc 1 369 0
+ 367:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device descriptor failed, Error code = %d\r\n", apiRetStatus
+ 1017              		.loc 1 367 0
  1018 08a0 0400A0E3 		mov	r0, #4
  1019 08a4 38129FE5 		ldr	r1, .L55+48
  1020 08a8 08201BE5 		ldr	r2, [fp, #-8]
  1021 08ac FEFFFFEB 		bl	CyU3PDebugPrint
- 370:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1022              		.loc 1 370 0
+ 368:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1022              		.loc 1 368 0
  1023 08b0 08001BE5 		ldr	r0, [fp, #-8]
  1024 08b4 FEFFFFEB 		bl	CyFxAppErrorHandler
  1025              	.L45:
- 371:../cyfxconfigfpga.c ****     }
- 372:../cyfxconfigfpga.c **** 
- 373:../cyfxconfigfpga.c ****     /* BOS descriptor */
- 374:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_BOS_DESCR, NULL, (uint8_t *)CyFxUSBBOSDscr);
- 1026              		.loc 1 374 0
+ 369:../cyfxconfigfpga.c ****     }
+ 370:../cyfxconfigfpga.c **** 
+ 371:../cyfxconfigfpga.c ****     /* BOS descriptor */
+ 372:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_BOS_DESCR, NULL, (uint8_t *)CyFxUSBBOSDscr);
+ 1026              		.loc 1 372 0
  1027 08b8 0700A0E3 		mov	r0, #7
  1028 08bc 0010A0E3 		mov	r1, #0
  1029 08c0 24229FE5 		ldr	r2, .L55+56
  1030 08c4 FEFFFFEB 		bl	CyU3PUsbSetDesc
  1031 08c8 08000BE5 		str	r0, [fp, #-8]
- 375:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1032              		.loc 1 375 0
+ 373:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1032              		.loc 1 373 0
  1033 08cc 08301BE5 		ldr	r3, [fp, #-8]
  1034 08d0 000053E3 		cmp	r3, #0
  1035 08d4 0500000A 		beq	.L46
- 376:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set configuration descriptor failed, Error code = %d\r\n", apiRe
- 1036              		.loc 1 376 0
+ 374:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set configuration descriptor failed, Error code = %d\r\n", apiRe
+ 1036              		.loc 1 374 0
  1037 08d8 0400A0E3 		mov	r0, #4
  1038 08dc 0C129FE5 		ldr	r1, .L55+60
  1039 08e0 08201BE5 		ldr	r2, [fp, #-8]
  1040 08e4 FEFFFFEB 		bl	CyU3PDebugPrint
- 377:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1041              		.loc 1 377 0
+ 375:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1041              		.loc 1 375 0
  1042 08e8 08001BE5 		ldr	r0, [fp, #-8]
  1043 08ec FEFFFFEB 		bl	CyFxAppErrorHandler
  1044              	.L46:
- 378:../cyfxconfigfpga.c ****     }
- 379:../cyfxconfigfpga.c **** 
- 380:../cyfxconfigfpga.c ****     /* Device qualifier descriptor */
- 381:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_DEVQUAL_DESCR, NULL, (uint8_t *)CyFxUSBDeviceQual
- 1045              		.loc 1 381 0
+ 376:../cyfxconfigfpga.c ****     }
+ 377:../cyfxconfigfpga.c **** 
+ 378:../cyfxconfigfpga.c ****     /* Device qualifier descriptor */
+ 379:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_DEVQUAL_DESCR, NULL, (uint8_t *)CyFxUSBDeviceQual
+ 1045              		.loc 1 379 0
  1046 08f0 0200A0E3 		mov	r0, #2
  1047 08f4 0010A0E3 		mov	r1, #0
  1048 08f8 F4219FE5 		ldr	r2, .L55+64
  1049 08fc FEFFFFEB 		bl	CyU3PUsbSetDesc
  1050 0900 08000BE5 		str	r0, [fp, #-8]
- 382:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1051              		.loc 1 382 0
+ 380:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1051              		.loc 1 380 0
  1052 0904 08301BE5 		ldr	r3, [fp, #-8]
  1053 0908 000053E3 		cmp	r3, #0
  1054 090c 0500000A 		beq	.L47
- 383:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device qualifier descriptor failed, Error code = %d\r\n", ap
- 1055              		.loc 1 383 0
+ 381:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set device qualifier descriptor failed, Error code = %d\r\n", ap
+ 1055              		.loc 1 381 0
  1056 0910 0400A0E3 		mov	r0, #4
  1057 0914 DC119FE5 		ldr	r1, .L55+68
  1058 0918 08201BE5 		ldr	r2, [fp, #-8]
  1059 091c FEFFFFEB 		bl	CyU3PDebugPrint
- 384:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1060              		.loc 1 384 0
+ 382:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1060              		.loc 1 382 0
  1061 0920 08001BE5 		ldr	r0, [fp, #-8]
  1062 0924 FEFFFFEB 		bl	CyFxAppErrorHandler
  1063              	.L47:
- 385:../cyfxconfigfpga.c ****     }
- 386:../cyfxconfigfpga.c **** 
- 387:../cyfxconfigfpga.c ****     /* Super speed configuration descriptor */
- 388:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBSSConfig
- 1064              		.loc 1 388 0
+ 383:../cyfxconfigfpga.c ****     }
+ 384:../cyfxconfigfpga.c **** 
+ 385:../cyfxconfigfpga.c ****     /* Super speed configuration descriptor */
+ 386:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_SS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBSSConfig
+ 1064              		.loc 1 386 0
  1065 0928 0600A0E3 		mov	r0, #6
  1066 092c 0010A0E3 		mov	r1, #0
  1067 0930 C4219FE5 		ldr	r2, .L55+72
  1068 0934 FEFFFFEB 		bl	CyU3PUsbSetDesc
  1069 0938 08000BE5 		str	r0, [fp, #-8]
- 389:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1070              		.loc 1 389 0
+ 387:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1070              		.loc 1 387 0
  1071 093c 08301BE5 		ldr	r3, [fp, #-8]
  1072 0940 000053E3 		cmp	r3, #0
  1073 0944 0500000A 		beq	.L48
- 390:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set configuration descriptor failed, Error code = %d\r\n", apiRe
- 1074              		.loc 1 390 0
+ 388:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set configuration descriptor failed, Error code = %d\r\n", apiRe
+ 1074              		.loc 1 388 0
  1075 0948 0400A0E3 		mov	r0, #4
  1076 094c 9C119FE5 		ldr	r1, .L55+60
  1077 0950 08201BE5 		ldr	r2, [fp, #-8]
  1078 0954 FEFFFFEB 		bl	CyU3PDebugPrint
- 391:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1079              		.loc 1 391 0
+ 389:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1079              		.loc 1 389 0
  1080 0958 08001BE5 		ldr	r0, [fp, #-8]
  1081 095c FEFFFFEB 		bl	CyFxAppErrorHandler
  1082              	.L48:
- 392:../cyfxconfigfpga.c ****     }
- 393:../cyfxconfigfpga.c **** 
- 394:../cyfxconfigfpga.c ****     /* High speed configuration descriptor */
- 395:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_HS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBHSConfig
- 1083              		.loc 1 395 0
+ 390:../cyfxconfigfpga.c ****     }
+ 391:../cyfxconfigfpga.c **** 
+ 392:../cyfxconfigfpga.c ****     /* High speed configuration descriptor */
+ 393:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_HS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBHSConfig
+ 1083              		.loc 1 393 0
  1084 0960 0400A0E3 		mov	r0, #4
  1085 0964 0010A0E3 		mov	r1, #0
  1086 0968 90219FE5 		ldr	r2, .L55+76
  1087 096c FEFFFFEB 		bl	CyU3PUsbSetDesc
  1088 0970 08000BE5 		str	r0, [fp, #-8]
- 396:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1089              		.loc 1 396 0
+ 394:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1089              		.loc 1 394 0
  1090 0974 08301BE5 		ldr	r3, [fp, #-8]
  1091 0978 000053E3 		cmp	r3, #0
  1092 097c 0500000A 		beq	.L49
- 397:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Set Other Speed Descriptor failed, Error Code = %d\r\n", apiRetS
- 1093              		.loc 1 397 0
+ 395:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Set Other Speed Descriptor failed, Error Code = %d\r\n", apiRetS
+ 1093              		.loc 1 395 0
  1094 0980 0400A0E3 		mov	r0, #4
  1095 0984 78119FE5 		ldr	r1, .L55+80
  1096 0988 08201BE5 		ldr	r2, [fp, #-8]
  1097 098c FEFFFFEB 		bl	CyU3PDebugPrint
- 398:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1098              		.loc 1 398 0
+ 396:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1098              		.loc 1 396 0
  1099 0990 08001BE5 		ldr	r0, [fp, #-8]
  1100 0994 FEFFFFEB 		bl	CyFxAppErrorHandler
  1101              	.L49:
- 399:../cyfxconfigfpga.c ****     }
- 400:../cyfxconfigfpga.c **** 
- 401:../cyfxconfigfpga.c ****     /* Full speed configuration descriptor */
- 402:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_FS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBFSConfig
- 1102              		.loc 1 402 0
+ 397:../cyfxconfigfpga.c ****     }
+ 398:../cyfxconfigfpga.c **** 
+ 399:../cyfxconfigfpga.c ****     /* Full speed configuration descriptor */
+ 400:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_FS_CONFIG_DESCR, NULL, (uint8_t *)CyFxUSBFSConfig
+ 1102              		.loc 1 400 0
  1103 0998 0300A0E3 		mov	r0, #3
  1104 099c 0010A0E3 		mov	r1, #0
  1105 09a0 60219FE5 		ldr	r2, .L55+84
  1106 09a4 FEFFFFEB 		bl	CyU3PUsbSetDesc
  1107 09a8 08000BE5 		str	r0, [fp, #-8]
- 403:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1108              		.loc 1 403 0
+ 401:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1108              		.loc 1 401 0
  1109 09ac 08301BE5 		ldr	r3, [fp, #-8]
  1110 09b0 000053E3 		cmp	r3, #0
  1111 09b4 0500000A 		beq	.L50
- 404:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Set Configuration Descriptor failed, Error Code = %d\r\n", apiRe
- 1112              		.loc 1 404 0
+ 402:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Set Configuration Descriptor failed, Error Code = %d\r\n", apiRe
+ 1112              		.loc 1 402 0
  1113 09b8 0400A0E3 		mov	r0, #4
  1114 09bc 48119FE5 		ldr	r1, .L55+88
  1115 09c0 08201BE5 		ldr	r2, [fp, #-8]
  1116 09c4 FEFFFFEB 		bl	CyU3PDebugPrint
- 405:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1117              		.loc 1 405 0
+ 403:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1117              		.loc 1 403 0
  1118 09c8 08001BE5 		ldr	r0, [fp, #-8]
  1119 09cc FEFFFFEB 		bl	CyFxAppErrorHandler
  1120              	.L50:
- 406:../cyfxconfigfpga.c ****     }
- 407:../cyfxconfigfpga.c **** 
- 408:../cyfxconfigfpga.c ****     /* String descriptor 0 */
- 409:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 0, (uint8_t *)CyFxUSBStringLangIDDs
- 1121              		.loc 1 409 0
+ 404:../cyfxconfigfpga.c ****     }
+ 405:../cyfxconfigfpga.c **** 
+ 406:../cyfxconfigfpga.c ****     /* String descriptor 0 */
+ 407:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 0, (uint8_t *)CyFxUSBStringLangIDDs
+ 1121              		.loc 1 407 0
  1122 09d0 0500A0E3 		mov	r0, #5
  1123 09d4 0010A0E3 		mov	r1, #0
  1124 09d8 30219FE5 		ldr	r2, .L55+92
  1125 09dc FEFFFFEB 		bl	CyU3PUsbSetDesc
  1126 09e0 08000BE5 		str	r0, [fp, #-8]
- 410:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1127              		.loc 1 410 0
+ 408:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1127              		.loc 1 408 0
  1128 09e4 08301BE5 		ldr	r3, [fp, #-8]
  1129 09e8 000053E3 		cmp	r3, #0
  1130 09ec 0500000A 		beq	.L51
- 411:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
- 1131              		.loc 1 411 0
+ 409:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
+ 1131              		.loc 1 409 0
  1132 09f0 0400A0E3 		mov	r0, #4
  1133 09f4 18119FE5 		ldr	r1, .L55+96
  1134 09f8 08201BE5 		ldr	r2, [fp, #-8]
  1135 09fc FEFFFFEB 		bl	CyU3PDebugPrint
- 412:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1136              		.loc 1 412 0
+ 410:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1136              		.loc 1 410 0
  1137 0a00 08001BE5 		ldr	r0, [fp, #-8]
  1138 0a04 FEFFFFEB 		bl	CyFxAppErrorHandler
  1139              	.L51:
- 413:../cyfxconfigfpga.c ****     }
- 414:../cyfxconfigfpga.c **** 
- 415:../cyfxconfigfpga.c ****     /* String descriptor 1 */
- 416:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 1, (uint8_t *)CyFxUSBManufactureDsc
- 1140              		.loc 1 416 0
+ 411:../cyfxconfigfpga.c ****     }
+ 412:../cyfxconfigfpga.c **** 
+ 413:../cyfxconfigfpga.c ****     /* String descriptor 1 */
+ 414:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 1, (uint8_t *)CyFxUSBManufactureDsc
+ 1140              		.loc 1 414 0
  1141 0a08 0500A0E3 		mov	r0, #5
  1142 0a0c 0110A0E3 		mov	r1, #1
  1143 0a10 00219FE5 		ldr	r2, .L55+100
  1144 0a14 FEFFFFEB 		bl	CyU3PUsbSetDesc
  1145 0a18 08000BE5 		str	r0, [fp, #-8]
- 417:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1146              		.loc 1 417 0
+ 415:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1146              		.loc 1 415 0
  1147 0a1c 08301BE5 		ldr	r3, [fp, #-8]
  1148 0a20 000053E3 		cmp	r3, #0
  1149 0a24 0500000A 		beq	.L52
- 418:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
- 1150              		.loc 1 418 0
+ 416:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
+ 1150              		.loc 1 416 0
  1151 0a28 0400A0E3 		mov	r0, #4
  1152 0a2c E0109FE5 		ldr	r1, .L55+96
  1153 0a30 08201BE5 		ldr	r2, [fp, #-8]
  1154 0a34 FEFFFFEB 		bl	CyU3PDebugPrint
- 419:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1155              		.loc 1 419 0
+ 417:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1155              		.loc 1 417 0
  1156 0a38 08001BE5 		ldr	r0, [fp, #-8]
  1157 0a3c FEFFFFEB 		bl	CyFxAppErrorHandler
  1158              	.L52:
- 420:../cyfxconfigfpga.c ****     }
- 421:../cyfxconfigfpga.c **** 
- 422:../cyfxconfigfpga.c ****     /* String descriptor 2 */
- 423:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 2, (uint8_t *)CyFxUSBProductDscr);
- 1159              		.loc 1 423 0
+ 418:../cyfxconfigfpga.c ****     }
+ 419:../cyfxconfigfpga.c **** 
+ 420:../cyfxconfigfpga.c ****     /* String descriptor 2 */
+ 421:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PUsbSetDesc(CY_U3P_USB_SET_STRING_DESCR, 2, (uint8_t *)CyFxUSBProductDscr);
+ 1159              		.loc 1 421 0
  1160 0a40 0500A0E3 		mov	r0, #5
  1161 0a44 0210A0E3 		mov	r1, #2
  1162 0a48 CC209FE5 		ldr	r2, .L55+104
  1163 0a4c FEFFFFEB 		bl	CyU3PUsbSetDesc
  1164 0a50 08000BE5 		str	r0, [fp, #-8]
- 424:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1165              		.loc 1 424 0
+ 422:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1165              		.loc 1 422 0
  1166 0a54 08301BE5 		ldr	r3, [fp, #-8]
  1167 0a58 000053E3 		cmp	r3, #0
  1168 0a5c 0500000A 		beq	.L53
- 425:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
- 1169              		.loc 1 425 0
+ 423:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB set string descriptor failed, Error code = %d\r\n", apiRetStatus
+ 1169              		.loc 1 423 0
  1170 0a60 0400A0E3 		mov	r0, #4
  1171 0a64 A8109FE5 		ldr	r1, .L55+96
  1172 0a68 08201BE5 		ldr	r2, [fp, #-8]
  1173 0a6c FEFFFFEB 		bl	CyU3PDebugPrint
- 426:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1174              		.loc 1 426 0
+ 424:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1174              		.loc 1 424 0
  1175 0a70 08001BE5 		ldr	r0, [fp, #-8]
  1176 0a74 FEFFFFEB 		bl	CyFxAppErrorHandler
  1177              	.L53:
- 427:../cyfxconfigfpga.c ****     }
- 428:../cyfxconfigfpga.c **** 
- 429:../cyfxconfigfpga.c ****     /* Connect the USB Pins with super speed operation enabled. */
- 430:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PConnectState(CyTrue, CyTrue);
- 1178              		.loc 1 430 0
+ 425:../cyfxconfigfpga.c ****     }
+ 426:../cyfxconfigfpga.c **** 
+ 427:../cyfxconfigfpga.c ****     /* Connect the USB Pins with super speed operation enabled. */
+ 428:../cyfxconfigfpga.c ****     apiRetStatus = CyU3PConnectState(CyTrue, CyTrue);
+ 1178              		.loc 1 428 0
  1179 0a78 0100A0E3 		mov	r0, #1
  1180 0a7c 0110A0E3 		mov	r1, #1
  1181 0a80 FEFFFFEB 		bl	CyU3PConnectState
  1182 0a84 08000BE5 		str	r0, [fp, #-8]
- 431:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
- 1183              		.loc 1 431 0
+ 429:../cyfxconfigfpga.c ****     if (apiRetStatus != CY_U3P_SUCCESS) {
+ 1183              		.loc 1 429 0
  1184 0a88 08301BE5 		ldr	r3, [fp, #-8]
  1185 0a8c 000053E3 		cmp	r3, #0
  1186 0a90 0500000A 		beq	.L36
- 432:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Connect failed, Error code = %d\r\n", apiRetStatus);
- 1187              		.loc 1 432 0
+ 430:../cyfxconfigfpga.c ****         CyU3PDebugPrint (4, "\rUSB Connect failed, Error code = %d\r\n", apiRetStatus);
+ 1187              		.loc 1 430 0
  1188 0a94 0400A0E3 		mov	r0, #4
  1189 0a98 80109FE5 		ldr	r1, .L55+108
  1190 0a9c 08201BE5 		ldr	r2, [fp, #-8]
  1191 0aa0 FEFFFFEB 		bl	CyU3PDebugPrint
- 433:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
- 1192              		.loc 1 433 0
+ 431:../cyfxconfigfpga.c ****         CyFxAppErrorHandler(apiRetStatus);
+ 1192              		.loc 1 431 0
  1193 0aa4 08001BE5 		ldr	r0, [fp, #-8]
  1194 0aa8 FEFFFFEB 		bl	CyFxAppErrorHandler
  1195              	.L36:
- 434:../cyfxconfigfpga.c ****     }
- 435:../cyfxconfigfpga.c **** }
- 1196              		.loc 1 435 0
+ 432:../cyfxconfigfpga.c ****     }
+ 433:../cyfxconfigfpga.c **** }
+ 1196              		.loc 1 433 0
  1197 0aac 04D04BE2 		sub	sp, fp, #4
  1198              		@ sp needed
  1199 0ab0 0088BDE8 		ldmfd	sp!, {fp, pc}
@@ -1844,10 +1842,10 @@
  1235              		.global	main
  1237              	main:
  1238              	.LFB4:
- 436:../cyfxconfigfpga.c **** 
- 437:../cyfxconfigfpga.c **** /*-------------------------------------------------------------*/
- 438:../cyfxconfigfpga.c **** int main (void) {
- 1239              		.loc 1 438 0
+ 434:../cyfxconfigfpga.c **** 
+ 435:../cyfxconfigfpga.c **** /*-------------------------------------------------------------*/
+ 436:../cyfxconfigfpga.c **** int main (void) {
+ 1239              		.loc 1 436 0
  1240              		.cfi_startproc
  1241              		@ args = 0, pretend = 0, frame = 64
  1242              		@ frame_needed = 1, uses_anonymous_args = 0
@@ -1860,162 +1858,162 @@
  1249              	.LCFI9:
  1250              		.cfi_def_cfa 11, 4
  1251 0b2c 40D04DE2 		sub	sp, sp, #64
- 439:../cyfxconfigfpga.c ****     CyU3PIoMatrixConfig_t io_cfg;
- 440:../cyfxconfigfpga.c ****     CyU3PReturnStatus_t status = CY_U3P_SUCCESS;
- 1252              		.loc 1 440 0
+ 437:../cyfxconfigfpga.c ****     CyU3PIoMatrixConfig_t io_cfg;
+ 438:../cyfxconfigfpga.c ****     CyU3PReturnStatus_t status = CY_U3P_SUCCESS;
+ 1252              		.loc 1 438 0
  1253 0b30 0030A0E3 		mov	r3, #0
  1254 0b34 08300BE5 		str	r3, [fp, #-8]
- 441:../cyfxconfigfpga.c ****     CyU3PSysClockConfig_t clkCfg;
- 442:../cyfxconfigfpga.c **** 
- 443:../cyfxconfigfpga.c ****     /* setSysClk400 clock configurations */
- 444:../cyfxconfigfpga.c ****     clkCfg.setSysClk400 = CyTrue;   /* FX3 device's master clock is set to a frequency > 400 MHz */
- 1255              		.loc 1 444 0
+ 439:../cyfxconfigfpga.c ****     CyU3PSysClockConfig_t clkCfg;
+ 440:../cyfxconfigfpga.c **** 
+ 441:../cyfxconfigfpga.c ****     /* setSysClk400 clock configurations */
+ 442:../cyfxconfigfpga.c ****     clkCfg.setSysClk400 = CyTrue;   /* FX3 device's master clock is set to a frequency > 400 MHz */
+ 1255              		.loc 1 442 0
  1256 0b38 0130A0E3 		mov	r3, #1
  1257 0b3c 40300BE5 		str	r3, [fp, #-64]
- 445:../cyfxconfigfpga.c ****     clkCfg.cpuClkDiv = 2;           /* CPU clock divider */
- 1258              		.loc 1 445 0
+ 443:../cyfxconfigfpga.c ****     clkCfg.cpuClkDiv = 2;           /* CPU clock divider */
+ 1258              		.loc 1 443 0
  1259 0b40 0230A0E3 		mov	r3, #2
  1260 0b44 3C304BE5 		strb	r3, [fp, #-60]
- 446:../cyfxconfigfpga.c ****     clkCfg.dmaClkDiv = 2;           /* DMA clock divider */
- 1261              		.loc 1 446 0
+ 444:../cyfxconfigfpga.c ****     clkCfg.dmaClkDiv = 2;           /* DMA clock divider */
+ 1261              		.loc 1 444 0
  1262 0b48 0230A0E3 		mov	r3, #2
  1263 0b4c 3B304BE5 		strb	r3, [fp, #-59]
- 447:../cyfxconfigfpga.c ****     clkCfg.mmioClkDiv = 2;          /* MMIO clock divider */
- 1264              		.loc 1 447 0
+ 445:../cyfxconfigfpga.c ****     clkCfg.mmioClkDiv = 2;          /* MMIO clock divider */
+ 1264              		.loc 1 445 0
  1265 0b50 0230A0E3 		mov	r3, #2
  1266 0b54 3A304BE5 		strb	r3, [fp, #-58]
- 448:../cyfxconfigfpga.c ****     clkCfg.useStandbyClk = CyFalse; /* device has no 32KHz clock supplied */
- 1267              		.loc 1 448 0
+ 446:../cyfxconfigfpga.c ****     clkCfg.useStandbyClk = CyFalse; /* device has no 32KHz clock supplied */
+ 1267              		.loc 1 446 0
  1268 0b58 0030A0E3 		mov	r3, #0
  1269 0b5c 38300BE5 		str	r3, [fp, #-56]
- 449:../cyfxconfigfpga.c ****     clkCfg.clkSrc = CY_U3P_SYS_CLK; /* Clock source for a peripheral block  */
- 1270              		.loc 1 449 0
+ 447:../cyfxconfigfpga.c ****     clkCfg.clkSrc = CY_U3P_SYS_CLK; /* Clock source for a peripheral block  */
+ 1270              		.loc 1 447 0
  1271 0b60 0330A0E3 		mov	r3, #3
  1272 0b64 34304BE5 		strb	r3, [fp, #-52]
- 450:../cyfxconfigfpga.c **** 
- 451:../cyfxconfigfpga.c ****     /* Initialize the device */
- 452:../cyfxconfigfpga.c ****     status = CyU3PDeviceInit (&clkCfg);
- 1273              		.loc 1 452 0
+ 448:../cyfxconfigfpga.c **** 
+ 449:../cyfxconfigfpga.c ****     /* Initialize the device */
+ 450:../cyfxconfigfpga.c ****     status = CyU3PDeviceInit (&clkCfg);
+ 1273              		.loc 1 450 0
  1274 0b68 40304BE2 		sub	r3, fp, #64
  1275 0b6c 0300A0E1 		mov	r0, r3
  1276 0b70 FEFFFFEB 		bl	CyU3PDeviceInit
  1277 0b74 08000BE5 		str	r0, [fp, #-8]
- 453:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
- 1278              		.loc 1 453 0
+ 451:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
+ 1278              		.loc 1 451 0
  1279 0b78 08301BE5 		ldr	r3, [fp, #-8]
  1280 0b7c 000053E3 		cmp	r3, #0
  1281 0b80 0000000A 		beq	.L58
- 454:../cyfxconfigfpga.c ****         goto handle_fatal_error;
- 1282              		.loc 1 454 0
+ 452:../cyfxconfigfpga.c ****         goto handle_fatal_error;
+ 1282              		.loc 1 452 0
  1283 0b84 270000EA 		b	.L59
  1284              	.L58:
- 455:../cyfxconfigfpga.c ****     }
- 456:../cyfxconfigfpga.c **** 
- 457:../cyfxconfigfpga.c ****     /* Initialize the caches. Enable instruction cache and keep data cache disabled.
- 458:../cyfxconfigfpga.c ****      * The data cache is useful only when there is a large amount of CPU based memory
- 459:../cyfxconfigfpga.c ****      * accesses. When used in simple cases, it can decrease performance due to large
- 460:../cyfxconfigfpga.c ****      * number of cache flushes and cleans and also it adds to the complexity of the
- 461:../cyfxconfigfpga.c ****      * code. */
- 462:../cyfxconfigfpga.c ****     status = CyU3PDeviceCacheControl (CyTrue, CyFalse, CyFalse);
- 1285              		.loc 1 462 0
+ 453:../cyfxconfigfpga.c ****     }
+ 454:../cyfxconfigfpga.c **** 
+ 455:../cyfxconfigfpga.c ****     /* Initialize the caches. Enable instruction cache and keep data cache disabled.
+ 456:../cyfxconfigfpga.c ****      * The data cache is useful only when there is a large amount of CPU based memory
+ 457:../cyfxconfigfpga.c ****      * accesses. When used in simple cases, it can decrease performance due to large
+ 458:../cyfxconfigfpga.c ****      * number of cache flushes and cleans and also it adds to the complexity of the
+ 459:../cyfxconfigfpga.c ****      * code. */
+ 460:../cyfxconfigfpga.c ****     status = CyU3PDeviceCacheControl (CyTrue, CyFalse, CyFalse);
+ 1285              		.loc 1 460 0
  1286 0b88 0100A0E3 		mov	r0, #1
  1287 0b8c 0010A0E3 		mov	r1, #0
  1288 0b90 0020A0E3 		mov	r2, #0
  1289 0b94 FEFFFFEB 		bl	CyU3PDeviceCacheControl
  1290 0b98 08000BE5 		str	r0, [fp, #-8]
- 463:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
- 1291              		.loc 1 463 0
+ 461:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
+ 1291              		.loc 1 461 0
  1292 0b9c 08301BE5 		ldr	r3, [fp, #-8]
  1293 0ba0 000053E3 		cmp	r3, #0
  1294 0ba4 0000000A 		beq	.L60
- 464:../cyfxconfigfpga.c ****         goto handle_fatal_error;
- 1295              		.loc 1 464 0
+ 462:../cyfxconfigfpga.c ****         goto handle_fatal_error;
+ 1295              		.loc 1 462 0
  1296 0ba8 1E0000EA 		b	.L59
  1297              	.L60:
- 465:../cyfxconfigfpga.c ****     }
- 466:../cyfxconfigfpga.c **** 
- 467:../cyfxconfigfpga.c ****     /* Configure the IO matrix for the device. On the FX3 DVK board, the COM port
- 468:../cyfxconfigfpga.c ****      * is connected to the IO(53:56). This means that either DQ32 mode should be
- 469:../cyfxconfigfpga.c ****      * selected or lppMode should be set to UART_ONLY. Here we are choosing
- 470:../cyfxconfigfpga.c ****      * UART_ONLY configuration for 16 bit slave FIFO configuration and setting
- 471:../cyfxconfigfpga.c ****      * isDQ32Bit for 32-bit slave FIFO configuration. */
- 472:../cyfxconfigfpga.c ****     io_cfg.useUart   = CyTrue;
- 1298              		.loc 1 472 0
+ 463:../cyfxconfigfpga.c ****     }
+ 464:../cyfxconfigfpga.c **** 
+ 465:../cyfxconfigfpga.c ****     /* Configure the IO matrix for the device. On the FX3 DVK board, the COM port
+ 466:../cyfxconfigfpga.c ****      * is connected to the IO(53:56). This means that either DQ32 mode should be
+ 467:../cyfxconfigfpga.c ****      * selected or lppMode should be set to UART_ONLY. Here we are choosing
+ 468:../cyfxconfigfpga.c ****      * UART_ONLY configuration for 16 bit slave FIFO configuration and setting
+ 469:../cyfxconfigfpga.c ****      * isDQ32Bit for 32-bit slave FIFO configuration. */
+ 470:../cyfxconfigfpga.c ****     io_cfg.useUart   = CyTrue;
+ 1298              		.loc 1 470 0
  1299 0bac 0130A0E3 		mov	r3, #1
  1300 0bb0 2C300BE5 		str	r3, [fp, #-44]
- 473:../cyfxconfigfpga.c ****     io_cfg.useI2C    = CyFalse;
- 1301              		.loc 1 473 0
+ 471:../cyfxconfigfpga.c ****     io_cfg.useI2C    = CyFalse;
+ 1301              		.loc 1 471 0
  1302 0bb4 0030A0E3 		mov	r3, #0
  1303 0bb8 28300BE5 		str	r3, [fp, #-40]
- 474:../cyfxconfigfpga.c ****     io_cfg.useI2S    = CyFalse;
- 1304              		.loc 1 474 0
+ 472:../cyfxconfigfpga.c ****     io_cfg.useI2S    = CyFalse;
+ 1304              		.loc 1 472 0
  1305 0bbc 0030A0E3 		mov	r3, #0
  1306 0bc0 24300BE5 		str	r3, [fp, #-36]
- 475:../cyfxconfigfpga.c ****     io_cfg.useSpi    = CyTrue;
- 1307              		.loc 1 475 0
+ 473:../cyfxconfigfpga.c ****     io_cfg.useSpi    = CyTrue;
+ 1307              		.loc 1 473 0
  1308 0bc4 0130A0E3 		mov	r3, #1
  1309 0bc8 20300BE5 		str	r3, [fp, #-32]
- 476:../cyfxconfigfpga.c ****     io_cfg.isDQ32Bit = CyFalse;
- 1310              		.loc 1 476 0
+ 474:../cyfxconfigfpga.c ****     io_cfg.isDQ32Bit = CyFalse;
+ 1310              		.loc 1 474 0
  1311 0bcc 0030A0E3 		mov	r3, #0
  1312 0bd0 30300BE5 		str	r3, [fp, #-48]
- 477:../cyfxconfigfpga.c ****     io_cfg.lppMode   = CY_U3P_IO_MATRIX_LPP_DEFAULT;
- 1313              		.loc 1 477 0
+ 475:../cyfxconfigfpga.c ****     io_cfg.lppMode   = CY_U3P_IO_MATRIX_LPP_DEFAULT;
+ 1313              		.loc 1 475 0
  1314 0bd4 0030A0E3 		mov	r3, #0
  1315 0bd8 1A304BE5 		strb	r3, [fp, #-26]
- 478:../cyfxconfigfpga.c ****     /* GPIOs 50 and 52 are enabled. */
- 479:../cyfxconfigfpga.c ****     io_cfg.gpioSimpleEn[0]  = 0x00000000;
- 1316              		.loc 1 479 0
+ 476:../cyfxconfigfpga.c ****     /* GPIOs 50 and 52 are enabled. */
+ 477:../cyfxconfigfpga.c ****     io_cfg.gpioSimpleEn[0]  = 0x00000000;
+ 1316              		.loc 1 477 0
  1317 0bdc 0030A0E3 		mov	r3, #0
  1318 0be0 18300BE5 		str	r3, [fp, #-24]
- 480:../cyfxconfigfpga.c ****     io_cfg.gpioSimpleEn[1]  = 0x00140000;
- 1319              		.loc 1 480 0
+ 478:../cyfxconfigfpga.c ****     io_cfg.gpioSimpleEn[1]  = 0x00140000;
+ 1319              		.loc 1 478 0
  1320 0be4 0537A0E3 		mov	r3, #1310720
  1321 0be8 14300BE5 		str	r3, [fp, #-20]
- 481:../cyfxconfigfpga.c ****     io_cfg.gpioComplexEn[0] = 0;
- 1322              		.loc 1 481 0
+ 479:../cyfxconfigfpga.c ****     io_cfg.gpioComplexEn[0] = 0;
+ 1322              		.loc 1 479 0
  1323 0bec 0030A0E3 		mov	r3, #0
  1324 0bf0 10300BE5 		str	r3, [fp, #-16]
- 482:../cyfxconfigfpga.c ****     io_cfg.gpioComplexEn[1] = 0;
- 1325              		.loc 1 482 0
+ 480:../cyfxconfigfpga.c ****     io_cfg.gpioComplexEn[1] = 0;
+ 1325              		.loc 1 480 0
  1326 0bf4 0030A0E3 		mov	r3, #0
  1327 0bf8 0C300BE5 		str	r3, [fp, #-12]
- 483:../cyfxconfigfpga.c ****     status = CyU3PDeviceConfigureIOMatrix (&io_cfg);
- 1328              		.loc 1 483 0
+ 481:../cyfxconfigfpga.c ****     status = CyU3PDeviceConfigureIOMatrix (&io_cfg);
+ 1328              		.loc 1 481 0
  1329 0bfc 30304BE2 		sub	r3, fp, #48
  1330 0c00 0300A0E1 		mov	r0, r3
  1331 0c04 FEFFFFEB 		bl	CyU3PDeviceConfigureIOMatrix
  1332 0c08 08000BE5 		str	r0, [fp, #-8]
- 484:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
- 1333              		.loc 1 484 0
+ 482:../cyfxconfigfpga.c ****     if (status != CY_U3P_SUCCESS) {
+ 1333              		.loc 1 482 0
  1334 0c0c 08301BE5 		ldr	r3, [fp, #-8]
  1335 0c10 000053E3 		cmp	r3, #0
  1336 0c14 0000000A 		beq	.L61
- 485:../cyfxconfigfpga.c ****         goto handle_fatal_error;
- 1337              		.loc 1 485 0
+ 483:../cyfxconfigfpga.c ****         goto handle_fatal_error;
+ 1337              		.loc 1 483 0
  1338 0c18 020000EA 		b	.L59
  1339              	.L61:
- 486:../cyfxconfigfpga.c ****     }
- 487:../cyfxconfigfpga.c **** 
- 488:../cyfxconfigfpga.c ****     /* This is a non returnable call for initializing the RTOS kernel */
- 489:../cyfxconfigfpga.c ****     CyU3PKernelEntry ();
- 1340              		.loc 1 489 0
+ 484:../cyfxconfigfpga.c ****     }
+ 485:../cyfxconfigfpga.c **** 
+ 486:../cyfxconfigfpga.c ****     /* This is a non returnable call for initializing the RTOS kernel */
+ 487:../cyfxconfigfpga.c ****     CyU3PKernelEntry ();
+ 1340              		.loc 1 487 0
  1341 0c1c FEFFFFEB 		bl	_tx_initialize_kernel_enter
- 490:../cyfxconfigfpga.c **** 
- 491:../cyfxconfigfpga.c ****     // Should not get here NEVER
- 492:../cyfxconfigfpga.c ****     return 0;
- 1342              		.loc 1 492 0
+ 488:../cyfxconfigfpga.c **** 
+ 489:../cyfxconfigfpga.c ****     // Should not get here NEVER
+ 490:../cyfxconfigfpga.c ****     return 0;
+ 1342              		.loc 1 490 0
  1343 0c20 0030A0E3 		mov	r3, #0
  1344 0c24 000000EA 		b	.L63
  1345              	.L59:
- 493:../cyfxconfigfpga.c ****     handle_fatal_error:
- 494:../cyfxconfigfpga.c ****     /* Cannot recover from this error. */
- 495:../cyfxconfigfpga.c ****     while (1);
- 1346              		.loc 1 495 0 discriminator 1
+ 491:../cyfxconfigfpga.c ****     handle_fatal_error:
+ 492:../cyfxconfigfpga.c ****     /* Cannot recover from this error. */
+ 493:../cyfxconfigfpga.c ****     while (1);
+ 1346              		.loc 1 493 0 discriminator 1
  1347 0c28 FEFFFFEA 		b	.L59
  1348              	.L63:
- 496:../cyfxconfigfpga.c **** }
- 1349              		.loc 1 496 0
+ 494:../cyfxconfigfpga.c **** }
+ 1349              		.loc 1 494 0
  1350 0c2c 0300A0E1 		mov	r0, r3
  1351 0c30 04D04BE2 		sub	sp, fp, #4
  1352              		@ sp needed
@@ -2041,27 +2039,27 @@
 DEFINED SYMBOLS
                             *ABS*:00000000 cyfxconfigfpga.c
                             *COM*:000000ac glChHandleUtoCPU
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:22     .data:00000000 glConfigDone
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:19     .data:00000000 $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:29     .bss:00000000 filelen
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:26     .bss:00000000 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:22     .data:00000000 glConfigDone
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:19     .data:00000000 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:29     .bss:00000000 filelen
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:26     .bss:00000000 $d
                             *COM*:00000028 glFxConfigFpgaAppEvent
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:36     .bss:00000004 uiPacketSize
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:39     .rodata:00000000 $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:99     .text:00000000 $a
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:102    .text:00000000 CyFxConfigFpga
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:394    .text:00000328 $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:451    .text:00000378 $a
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:454    .text:00000378 CyFxConfigFpgaApplnStart
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:660    .text:0000058c $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:675    .text:000005bc $a
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:678    .text:000005bc CyFxConfigFpgaApplnStop
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:721    .text:00000608 $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:776    .text:00000614 $a
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:779    .text:00000614 CyFxConfigFpgaApplnInit
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:1203   .text:00000ab4 $d
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:1234   .text:00000b24 $a
-C:\Users\BEDO\AppData\Local\Temp\ccxOxkiX.s:1237   .text:00000b24 main
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:36     .bss:00000004 uiPacketSize
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:39     .rodata:00000000 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:99     .text:00000000 $a
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:102    .text:00000000 CyFxConfigFpga
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:394    .text:00000328 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:451    .text:00000378 $a
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:454    .text:00000378 CyFxConfigFpgaApplnStart
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:660    .text:0000058c $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:675    .text:000005bc $a
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:678    .text:000005bc CyFxConfigFpgaApplnStop
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:721    .text:00000608 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:776    .text:00000614 $a
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:779    .text:00000614 CyFxConfigFpgaApplnInit
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:1203   .text:00000ab4 $d
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:1234   .text:00000b24 $a
+C:\Users\AHMEDS~1\AppData\Local\Temp\cckRzBxb.s:1237   .text:00000b24 main
                      .debug_frame:00000010 $d
 
 UNDEFINED SYMBOLS

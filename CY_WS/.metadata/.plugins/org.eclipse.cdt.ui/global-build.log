@@ -1,0 +1,58 @@
+14:57:53 **** Incremental Build of configuration Debug for project ConfigFpgaSlaveFifoSync ****
+cs-make all 
+'Building file: ../cyfxslfifosync.c'
+'Invoking: ARM Sourcery Windows GCC C Compiler'
+arm-none-eabi-gcc -D__CYU3P_TX__=1 -I"C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\inc" -I"..\." -O0 -Wall -Wa,-adhlns="cyfxslfifosync.o.lst" -c -fmessage-length=0 -MMD -MP -MF"cyfxslfifosync.d" -MT"cyfxslfifosync.d" -mcpu=arm926ej-s -mthumb-interwork -g -gdwarf-2 -o "cyfxslfifosync.o" "../cyfxslfifosync.c"
+../cyfxslfifosync.c: In function 'CyFxSlFifoApplnStart':
+../cyfxslfifosync.c:265:4: warning: passing argument 2 of 'CyU3PUsbSetEpSeqNum' makes integer from pointer without a cast [enabled by default]
+    CyU3PUsbSetEpSeqNum (CY_FX_EP_DATA_IN_1, &glEpSeqNum);
+    ^
+In file included from ../cyfxslfifosync.c:59:0:
+C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\inc/cyu3usb.h:1829:1: note: expected 'uint8_t' but argument is of type 'uint8_t *'
+ CyU3PUsbSetEpSeqNum (
+ ^
+../cyfxslfifosync.c:275:4: warning: passing argument 2 of 'CyU3PUsbSetEpSeqNum' makes integer from pointer without a cast [enabled by default]
+    CyU3PUsbSetEpSeqNum (CY_FX_EP_DATA_IN_2, &glEpSeqNum);
+    ^
+In file included from ../cyfxslfifosync.c:59:0:
+C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\inc/cyu3usb.h:1829:1: note: expected 'uint8_t' but argument is of type 'uint8_t *'
+ CyU3PUsbSetEpSeqNum (
+ ^
+../cyfxslfifosync.c:285:4: warning: passing argument 2 of 'CyU3PUsbSetEpSeqNum' makes integer from pointer without a cast [enabled by default]
+    CyU3PUsbSetEpSeqNum (CY_FX_EP_DATA_OUT_3, &glEpSeqNum);
+    ^
+In file included from ../cyfxslfifosync.c:59:0:
+C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\inc/cyu3usb.h:1829:1: note: expected 'uint8_t' but argument is of type 'uint8_t *'
+ CyU3PUsbSetEpSeqNum (
+ ^
+../cyfxslfifosync.c:295:4: warning: passing argument 2 of 'CyU3PUsbSetEpSeqNum' makes integer from pointer without a cast [enabled by default]
+    CyU3PUsbSetEpSeqNum (CY_FX_EP_DATA_OUT_4, &glEpSeqNum);
+    ^
+In file included from ../cyfxslfifosync.c:59:0:
+C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\inc/cyu3usb.h:1829:1: note: expected 'uint8_t' but argument is of type 'uint8_t *'
+ CyU3PUsbSetEpSeqNum (
+ ^
+'Finished building: ../cyfxslfifosync.c'
+' '
+'Building target: ConfigFpgaSlaveFifoSync.elf'
+'Invoking: ARM Sourcery Windows GCC C Linker'
+arm-none-eabi-gcc  ./cyfx_gcc_startup.o ./cyfxconfigfpga.o ./cyfxslfifosync.o ./cyfxslfifousbdscr.o ./cyfxtx.o    -T"C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\/firmware/common/fx3.ld" -nostartfiles -Wl,-Map,ConfigFpgaSlaveFifoSync.map -Wl,-d -Wl,--no-wchar-size-warning -Wl,--entry,CyU3PFirmwareEntry "C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\lib\fx3_debug\cyfxapi.a" "C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\lib\fx3_debug\cyu3lpp.a" "C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\firmware\u3p_firmware\lib\fx3_debug\cyu3threadx.a"  "C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\ARM GCC\\arm-none-eabi\lib\libc.a" "C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\ARM GCC\\lib\gcc\arm-none-eabi\4.8.1\libgcc.a" -mcpu=arm926ej-s -mthumb-interwork -g -gdwarf-2 -o"ConfigFpgaSlaveFifoSync.elf"
+'Finished building target: ConfigFpgaSlaveFifoSync.elf'
+' '
+cs-make --no-print-directory post-build
+'Converting ELF to image (.img) format'
+"C:\Program Files (x86)\Cypress\EZ-USB FX3 SDK\1.3\\util\elf2img\elf2img.exe" -i ConfigFpgaSlaveFifoSync.elf -o ConfigFpgaSlaveFifoSync.img
+Note: 256 bytes of interrupt vector code have been removed from the image.
+      Use the "-vectorload yes" option to retain this code.
+
+' '
+'Invoking: ARM Sourcery Windows GNU Create Listing'
+arm-none-eabi-objdump -h -S ConfigFpgaSlaveFifoSync.elf > "ConfigFpgaSlaveFifoSync.lst"
+'Finished building: ConfigFpgaSlaveFifoSync.lst'
+' '
+'Invoking: ARM Sourcery Windows GNU Print Size'
+arm-none-eabi-size  --format=berkeley ConfigFpgaSlaveFifoSync.elf
+   text	   data	    bss	    dec	    hex	filename
+ 167216	   1452	   6932	 175600	  2adf0	ConfigFpgaSlaveFifoSync.elf
+'Finished building: ConfigFpgaSlaveFifoSync.siz'
+' '

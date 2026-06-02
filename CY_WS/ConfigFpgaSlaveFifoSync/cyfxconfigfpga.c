@@ -143,14 +143,12 @@ void CyFxConfigFpgaApplnStart (void) {
 
         case CY_U3P_HIGH_SPEED:
         	CyU3PDebugPrint(6, "\rWarning: USB 2.0 HIGH SPEED detected.\n\r\tConsider connecting the board to a USB3 interface for better performance\r\n");
-            //size = 512;
-            size = 1024;
+            size = 512;
             break;
 
         case  CY_U3P_SUPER_SPEED:
         	CyU3PDebugPrint(6, "\rUSB 3.0 SUPER SPEED detected\r\n");
-        	//size = 1024;
-        	size = 2048;
+        	size = 1024;
             break;
 
         default:

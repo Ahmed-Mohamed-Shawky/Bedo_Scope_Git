@@ -193,3 +193,12 @@ expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sourc
 collapseTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, Disabled Sources]", 3); // D
 selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, adc_simulator (adc_simulator.v)]", 2, false); // D
 selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, top_module (top_module.v)]", 1, true); // D - Node
+// Elapsed time: 365 seconds
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, adc_simulator (adc_simulator.v)]", 2, false); // D
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, top_module (top_module.v)]", 1, true); // D - Node
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 69 MB. Current time: 6/2/26, 1:06:26 PM GMT+02:00
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 67 MB. Current time: 6/2/26, 1:36:26 PM GMT+02:00
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 66 MB. Current time: 6/2/26, 2:06:27 PM GMT+02:00
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 66 MB. Current time: 6/2/26, 2:36:27 PM GMT+02:00
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 66 MB. Current time: 6/2/26, 3:06:27 PM GMT+02:00
+// HMemoryUtils.trashcanNow. Engine heap size: 1,383 MB. GUI used memory: 67 MB. Current time: 6/2/26, 3:36:28 PM GMT+02:00
