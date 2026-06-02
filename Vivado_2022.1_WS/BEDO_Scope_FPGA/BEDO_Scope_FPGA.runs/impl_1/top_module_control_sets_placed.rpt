@@ -1,0 +1,106 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.1 (win64) Build 3526262 Mon Apr 18 15:48:16 MDT 2022
+| Date         : Tue Jun  2 12:35:34 2026
+| Host         : B2-RD2-4 running 64-bit major release  (build 9200)
+| Command      : report_control_sets -verbose -file top_module_control_sets_placed.rpt
+| Design       : top_module
+| Device       : xc7s25
+---------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    28 |
+|    Minimum number of control sets                        |    28 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |   104 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    28 |
+| >= 0 to < 4        |     6 |
+| >= 4 to < 6        |     4 |
+| >= 6 to < 8        |     1 |
+| >= 8 to < 10       |     0 |
+| >= 10 to < 12      |     0 |
+| >= 12 to < 14      |     4 |
+| >= 14 to < 16      |     2 |
+| >= 16              |    11 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |             453 |          109 |
+| No           | No                    | Yes                    |               0 |            0 |
+| No           | Yes                   | No                     |              42 |           20 |
+| Yes          | No                    | No                     |              12 |            3 |
+| Yes          | No                    | Yes                    |               0 |            0 |
+| Yes          | Yes                   | No                     |             301 |           77 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++------------------------+------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+------------------+----------------+--------------+
+|      Clock Signal      |                                             Enable Signal                                            |                                                    Set/Reset Signal                                                   | Slice Load Count | Bel Load Count | Bels / Slice |
++------------------------+------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+------------------+----------------+--------------+
+|  clk_gen/inst/clk_out2 | u_dac/dac_sdi_i_1_n_0                                                                                | u_fx3_ctrl/SR[0]                                                                                                      |                1 |              1 |         1.00 |
+|  clk_gen/inst/clk_out2 | u_dac/dac_cs_n_i_1_n_0                                                                               | u_fx3_ctrl/SR[0]                                                                                                      |                1 |              1 |         1.00 |
+|  clk_gen/inst/clk_out1 | u_fx3_ctrl/slrd_n_i_1_n_0                                                                            | u_fx3_ctrl/SR[0]                                                                                                      |                1 |              1 |         1.00 |
+|  clk_gen/inst/clk_out2 |                                                                                                      | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0   |                2 |              3 |         1.50 |
+|  clk_gen/inst/clk_out2 |                                                                                                      | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0   |                2 |              3 |         1.50 |
+|  clk_gen/inst/clk_out1 |                                                                                                      | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 |                2 |              3 |         1.50 |
+|  clk_gen/inst/clk_out2 |                                                                                                      | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                          |                1 |              4 |         4.00 |
+|  clk_gen/inst/clk_out1 |                                                                                                      | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                            |                2 |              4 |         2.00 |
+|  clk_gen/inst/clk_out1 |                                                                                                      | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                            |                1 |              4 |         4.00 |
+|  clk_gen/inst/clk_out2 | u_dac/bit_cnt[4]_i_1_n_0                                                                             | u_fx3_ctrl/SR[0]                                                                                                      |                2 |              5 |         2.50 |
+|  clk_gen/inst/clk_out2 |                                                                                                      | u_fx3_ctrl/SR[0]                                                                                                      |                4 |              7 |         1.75 |
+|  clk_gen/inst/clk_out2 | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/E[0]      | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                          |                3 |             12 |         4.00 |
+|  clk_gen/inst/clk_out2 | u_dac/shift_reg[15]_i_1_n_0                                                                          |                                                                                                                       |                3 |             12 |         4.00 |
+|  clk_gen/inst/clk_out1 | u_fx3_ctrl/do_read_2                                                                                 | u_fx3_ctrl/SR[0]                                                                                                      |                3 |             12 |         4.00 |
+|  clk_gen/inst/clk_out1 | u_fx3_ctrl/wr_ptr                                                                                    | u_fx3_ctrl/SR[0]                                                                                                      |                3 |             12 |         4.00 |
+|  clk_gen/inst/clk_out1 |                                                                                                      | u_fx3_ctrl/SR[0]                                                                                                      |                6 |             14 |         2.33 |
+|  clk_gen/inst/clk_out1 | u_fx3_ctrl/FSM_onehot_state[13]_i_1_n_0                                                              | u_fx3_ctrl/SR[0]                                                                                                      |                3 |             14 |         4.67 |
+|  clk_gen/inst/clk_out2 | u_adc_reader/p_1_in                                                                                  | u_fx3_ctrl/SR[0]                                                                                                      |                7 |             16 |         2.29 |
+|  clk_gen/inst/clk_out1 | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/E[0]        | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                            |                3 |             16 |         5.33 |
+|  clk_gen/inst/clk_out1 | u_fx3_ctrl/wrote_data_0                                                                              | u_fx3_ctrl/SR[0]                                                                                                      |                9 |             16 |         1.78 |
+|  clk_gen/inst/clk_out2 | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/ram_rd_en | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                          |                7 |             26 |         3.71 |
+|  clk_gen/inst/clk_out1 | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/ram_rd_en   | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                            |                5 |             26 |         5.20 |
+|  clk_gen/inst/clk_out1 | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/ram_rd_en   | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/SR[0]                                                            |                5 |             26 |         5.20 |
+|  clk_gen/inst/clk_out2 | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwas.wsts/E[0]                | u_fifo_2/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0   |                8 |             39 |         4.88 |
+|  clk_gen/inst/clk_out2 | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwas.wsts/E[0]                | u_fifo_1/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0   |                7 |             39 |         5.57 |
+|  clk_gen/inst/clk_out1 | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwas.wsts/E[0]              | u_dac_fifo/U0/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gsckt_wrst.gic_rst.sckt_wr_rst_ic_reg_0 |                9 |             39 |         4.33 |
+|  clk_gen/inst/clk_out1 |                                                                                                      |                                                                                                                       |               52 |            228 |         4.38 |
+|  clk_gen/inst/clk_out2 |                                                                                                      |                                                                                                                       |               57 |            230 |         4.04 |
++------------------------+------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+------------------+----------------+--------------+
+
+

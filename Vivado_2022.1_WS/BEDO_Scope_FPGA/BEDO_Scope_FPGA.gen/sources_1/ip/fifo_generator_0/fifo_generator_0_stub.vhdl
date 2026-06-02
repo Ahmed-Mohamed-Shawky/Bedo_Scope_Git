@@ -1,10 +1,10 @@
 -- Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 -- --------------------------------------------------------------------------------
 -- Tool Version: Vivado v.2022.1 (win64) Build 3526262 Mon Apr 18 15:48:16 MDT 2022
--- Date        : Mon May 18 15:33:42 2026
--- Host        : DESKTOP-UK7F8DA running 64-bit major release  (build 9200)
--- Command     : write_vhdl -force -mode synth_stub -rename_top fifo_generator_0 -prefix
---               fifo_generator_0_ fifo_generator_0_stub.vhdl
+-- Date        : Tue Jun  2 11:22:08 2026
+-- Host        : B2-RD2-4 running 64-bit major release  (build 9200)
+-- Command     : write_vhdl -force -mode synth_stub
+--               c:/Shawky_Projects/Bedo_Scope_Git/Vivado_2022.1_WS/BEDO_Scope_FPGA/BEDO_Scope_FPGA.gen/sources_1/ip/fifo_generator_0/fifo_generator_0_stub.vhdl
 -- Design      : fifo_generator_0
 -- Purpose     : Stub declaration of top-level module interface
 -- Device      : xc7s25ftgb196-1
