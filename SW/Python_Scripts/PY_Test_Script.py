@@ -15,13 +15,13 @@ import System
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 CYUSB_DLL_PATH = os.path.join(SCRIPT_DIR, "CyUSB.dll")
-FPGA_BIN_PATH  = os.path.join(SCRIPT_DIR, "C:/Shawky_Projects/Bedo_Scope_Git/"    \
+FPGA_BIN_PATH  = os.path.join(SCRIPT_DIR, "C:/Shawky_Projects/Bedo_Scope_Git/SW/"    \
                                             "Vivado_2022.1_WS/BEDO_Scope_FPGA/"   \
                                             "BEDO_Scope_FPGA.runs/impl_1/"        \
                                             "top_module.bin")
 
 FX3_IMG_PATH   = os.path.join(SCRIPT_DIR, "C:/Shawky_Projects/Bedo_Scope_Git/"    \
-                                            "CY_WS/ConfigFpgaSlaveFifoSync/"      \
+                                            "SW/CY_WS/ConfigFpgaSlaveFifoSync/"      \
                                             "Debug/ConfigFpgaSlaveFifoSync.img")
 
 TARGET_VID      = 0x04B4
