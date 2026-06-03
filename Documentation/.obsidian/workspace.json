@@ -1,0 +1,244 @@
+{
+  "main": {
+    "id": "50467125cd349595",
+    "type": "split",
+    "children": [
+      {
+        "id": "3f96b2bbf0b085d8",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "667f7ffb6c01bed5",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Cypress_FX3/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en"
+            }
+          },
+          {
+            "id": "0f1eea1f2295e4cf",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "FPGA Configuration using FX3.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "FPGA Configuration using FX3"
+            }
+          }
+        ],
+        "currentTab": 1
+      },
+      {
+        "id": "f38c1235c35cef13",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "cc91344a0c9efd1d",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "Cypress_FX3/PDFs/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf",
+                "page": 1,
+                "left": -17,
+                "top": 296,
+                "zoom": 0.9019607843137255
+              },
+              "icon": "lucide-file-text",
+              "title": "FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "9d381a58473bb28a",
+    "type": "split",
+    "children": [
+      {
+        "id": "0400b5c0fa10779a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0ff49fc72399729d",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "b81ccff0d26b3da8",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "2cf906da86bbb05b",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "eaeb0e2afd48b700",
+    "type": "split",
+    "children": [
+      {
+        "id": "e82bd8611d2ca015",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b74311ce99707bec",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Plugins used.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Plugins used"
+            }
+          },
+          {
+            "id": "63da7f0b0f7acaef",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Plugins used.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Plugins used"
+            }
+          },
+          {
+            "id": "b2c93a99b7a33757",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "86366f9e8b13bdc6",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "8c406595bf9aec2c",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Plugins used.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Plugins used"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "templater-obsidian:Templater": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
+      "pdf-plus:PDF++: Toggle auto-copy": false,
+      "pdf-plus:PDF++: Toggle auto-focus": false,
+      "pdf-plus:PDF++: Toggle auto-paste": false
+    }
+  },
+  "active": "0f1eea1f2295e4cf",
+  "lastOpenFiles": [
+    "Cypress_FX3/PDFs/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf",
+    "FPGA Configuration using FX3.md",
+    "Cypress_FX3/PDFs/Designing with the EZ-USB™ FX3 slave FIFO.pdf",
+    "BEDO-Scope-Digram.drawio",
+    "BEDO-Scope-Digram.svg",
+    "Drawing 2026-06-03 14.41.03.excalidraw.md",
+    "Plugins used.md",
+    "Cypress_FX3/PDFs",
+    "Cypress_FX3/PDFs/SPARTAN-7-DataSheet-Overview.pdf",
+    "Cypress_FX3/BEDO-Scope-Digram.drawio",
+    "Cypress_FX3/PDFs/FX3-Explorer-Kit-user-guide-usermanual.pdf",
+    "Cypress_FX3/PDFs/FX3-USB-Controller-datasheet-cyusb301x-cyusb201x.pdf",
+    "Welcome.md",
+    "ADC",
+    "Cypress_FX3"
+  ]
+}
