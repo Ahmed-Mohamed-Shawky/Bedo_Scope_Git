@@ -275,6 +275,33 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     send_dac_btn = Button(ax_send_dac_btn, 'Send One-Shot Buffer to DAC')
     send_dac_btn.color = 'lightblue'
 
+    ax_led1_btn = plt.axes([0.88, 0.18, 0.10, 0.06])
+    led1_btn = Button(ax_led1_btn, 'Toggle LED 1')
+    
+    ax_led2_btn = plt.axes([0.88, 0.10, 0.10, 0.06])
+    led2_btn = Button(ax_led2_btn, 'Toggle LED 2')
+
+    # State trackers for the buttons
+    state['led1_on'] = False
+    state['led2_on'] = False
+
+    def on_led1_clicked(event):
+        if state['device']:
+            state['led1_on'] = not state['led1_on']
+            set_fpga_led(state['device'], led_number=1, turn_on=state['led1_on'])
+            led1_btn.color = 'yellow' if state['led1_on'] else '0.85'
+            fig.canvas.draw_idle()
+
+    def on_led2_clicked(event):
+        if state['device']:
+            state['led2_on'] = not state['led2_on']
+            set_fpga_led(state['device'], led_number=2, turn_on=state['led2_on'])
+            led2_btn.color = 'yellow' if state['led2_on'] else '0.85'
+            fig.canvas.draw_idle()
+
+    led1_btn.on_clicked(on_led1_clicked)
+    led2_btn.on_clicked(on_led2_clicked)
+
     # ---------------------------------------------------------
     # Threading: Async Recovery Worker
     # ---------------------------------------------------------
@@ -547,6 +574,39 @@ def block_until_hardware_ready():
                 print("Flash failed. Retrying...")
         
         time.sleep(1)
+
+# ==============================================================================
+# Channel Leds State Control (Vendor Command 0xAA)
+# ==============================================================================
+def set_fpga_led(device, led_number, turn_on):
+    """
+    Sends a Vendor Command (0xAA) to the FX3 to control GPIO LEDs.
+    :param led_number: 1 or 2 (maps to wIndex)
+    :param turn_on: Boolean (True = ON, False = OFF) (maps to wValue)
+    """
+    if device is None:
+        return False
+        
+    try:
+        ctrl_ep = device.ControlEndPt
+        ctrl_ep.Target    = CyConst.TGT_DEVICE
+        ctrl_ep.ReqType   = CyConst.REQ_VENDOR
+        ctrl_ep.Direction = CyConst.DIR_TO_DEVICE
+        
+        ctrl_ep.ReqCode   = 0xAA           # Our Custom Command ID!
+        ctrl_ep.Value     = 1 if turn_on else 0 # 1 = ON, 0 = OFF
+        ctrl_ep.Index     = led_number     # Which LED to target
+        
+        # We are only sending a command, no payload data, so buffer is empty
+        tx_ctrl_buf = System.Array[System.Byte](0)
+        
+        # Fire the command
+        success, _, _ = ctrl_ep.XferData(tx_ctrl_buf, 0)
+        return success
+    except Exception as e:
+        print(f"LED Control Failed: {e}")
+        return False
+
 
 def main():
     device = block_until_hardware_ready()

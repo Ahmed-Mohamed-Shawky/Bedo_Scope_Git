@@ -29,6 +29,24 @@
 #include "cyu3types.h"
 #include "cyu3usbconst.h"
 
+
+/* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
+// Define GPIO Pins
+#define Ch1_Led_pin 33	//Ch1 Status Led
+#define Ch2_Led_pin 35	//Ch2 Status Led
+
+// Define Vendor Commands
+#define VND_CMD_Chx_Ledstate	0xAA
+	// Define Led Channels (wIndex)	"Led Number"
+	#define	Ch1_Windex 		  1
+	#define	Ch2_Windex		  2
+
+	// Define Led states   (wValue)
+	#define Led_Off			  0
+	#define Led_On			  1
+
+/* -----------------------------------------------------------------------------*/
+
 /* 16/32 bit GPIF Configuration select */
 /* Set CY_FX_SLFIFO_GPIF_16_32BIT_CONF_SELECT = 0 for 16 bit GPIF data bus.
  * Set CY_FX_SLFIFO_GPIF_16_32BIT_CONF_SELECT = 1 for 32 bit GPIF data bus.
@@ -57,8 +75,8 @@
 
 #define CY_FX_SLFIFO_DMA_TX_SIZE        (0)	                  /* DMA transfer size is set to infinite */
 #define CY_FX_SLFIFO_DMA_RX_SIZE        (0)	                  /* DMA transfer size is set to infinite */
-#define CY_FX_SLFIFO_THREAD_STACK       (0x0400)                  /* Slave FIFO application thread stack size */
-#define CY_FX_SLFIFO_THREAD_PRIORITY    (8)                       /* Slave FIFO application thread priority */
+#define CY_FX_SLFIFO_THREAD_STACK       (0x0400)              /* Slave FIFO application thread stack size */
+#define CY_FX_SLFIFO_THREAD_PRIORITY    (8)                   /* Slave FIFO application thread priority */
 
 /* Endpoint and socket definitions for the Slave FIFO application */
 

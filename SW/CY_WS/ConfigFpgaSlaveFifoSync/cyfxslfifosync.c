@@ -629,7 +629,7 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
 //                    CyU3PDmaChannelSetXfer (&glChHandleSlFifoPtoU, CY_FX_SLFIFO_DMA_RX_SIZE);
 //                }
 
-            	/* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
+/* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
             	if (wIndex == CY_FX_EP_DATA_IN_1) {
             	    CyU3PDmaChannelReset (&glDmaChHandle1);
             	    CyU3PUsbFlushEp(CY_FX_EP_DATA_IN_1);
@@ -656,7 +656,7 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
             	    CyU3PUsbResetEp (CY_FX_EP_DATA_OUT_4);
             	    CyU3PDmaChannelSetXfer (&glDmaChHandle4, CY_FX_SLFIFO_DMA_TX_SIZE);
             	}
-            	/* ------------------------------------------------------------------------------*/
+/* ------------------------------------------------------------------------------*/
 
 
                 CyU3PUsbStall (wIndex, CyFalse, CyTrue);
@@ -666,7 +666,27 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
     }
     else if (bType == CY_U3P_USB_VENDOR_RQT) {
     	CyU3PDebugPrint (4, "\rVendor Request received: %X\r\n", bRequest);
+/* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
+		// ---------------------------------------------------------
+		// NEW: CUSTOM LED CONTROL COMMAND
+    	// ---------------------------------------------------------
+		if (bRequest == VND_CMD_Chx_Ledstate) {
+			CyU3PDebugPrint(4, "\r\tLED Cmd: LED=%d, State=%d\r\n", wIndex, wValue);
+
+			if (wIndex == Ch1_Windex) {
+				// If wValue is 1, set pin HIGH. Else, set LOW.
+				CyU3PGpioSimpleSetValue(Ch1_Led_pin, (wValue == Led_On) ? CyTrue : CyFalse);
+			}
+			else if (wIndex == Ch2_Windex) {
+				CyU3PGpioSimpleSetValue(Ch2_Led_pin, (wValue == Led_On) ? CyTrue : CyFalse);
+			}
+			// Tell the PC we successfully handled the command!
+			CyU3PUsbAckSetup ();
+			isHandled = CyTrue;
+		}
+/* ------------------------------------------------------------------------------*/
     	if (bRequest == VND_CMD_SLAVESER_CFGLOAD) {
+    		// Convert to Slave Serial Command
     		CyU3PDebugPrint (4, "\r\tVND_CMD_SLAVESER_CFGLOAD\r\n");
     		if ((bReqType & 0x80) == 0) {
     			CyU3PUsbGetEP0Data(wLength, glEp0Buffer, NULL);
@@ -767,36 +787,64 @@ void CyFxSlFifoApplnInit (void) {
         CyFxAppErrorHandler(apiRetStatus);
     }
 
+///* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
 //    /* Load the GPIF configuration for Slave FIFO sync mode. */
-//    apiRetStatus = CyU3PGpifLoad (&CyFxGpifConfig);
-//    if (apiRetStatus != CY_U3P_SUCCESS) {
-//        CyU3PDebugPrint (4, "CyU3PGpifLoad failed, Error Code = %d\n",apiRetStatus);
-//        CyFxAppErrorHandler(apiRetStatus);
-//    }
-//
+//        apiRetStatus = CyU3PGpifLoad (&CyFxGpifConfig);
+//        if (apiRetStatus != CY_U3P_SUCCESS) {
+//            CyU3PDebugPrint (4, "CyU3PGpifLoad failed, Error Code = %d\n",apiRetStatus);
+//            CyFxAppErrorHandler(apiRetStatus);
+//        }
+///* -----------------------------------------------------------------------------*/
+    /* Load the GPIF configuration for Slave FIFO sync mode. */
+    apiRetStatus = CyU3PGpifLoad (&CyFxGpifConfig);
+    if (apiRetStatus != CY_U3P_SUCCESS) {
+        CyU3PDebugPrint (4, "CyU3PGpifLoad failed, Error Code = %d\n",apiRetStatus);
+        CyFxAppErrorHandler(apiRetStatus);
+    }
+
 //    CyU3PGpifSocketConfigure (0,CY_U3P_PIB_SOCKET_0,6,CyFalse,1);	// Selects watermark
 //
 //   CyU3PGpifSocketConfigure (3,CY_U3P_PIB_SOCKET_3,6,CyFalse,1);
 
 /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
-    /* Load the GPIF configuration for Slave FIFO sync mode. */
-        apiRetStatus = CyU3PGpifLoad (&CyFxGpifConfig);
-        if (apiRetStatus != CY_U3P_SUCCESS) {
-            CyU3PDebugPrint (4, "CyU3PGpifLoad failed, Error Code = %d\n",apiRetStatus);
-            CyFxAppErrorHandler(apiRetStatus);
-        }
-
-        // CONFIGURE ALL 4 SOCKETS TO THE GPIF ---
-//        CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 6, CyFalse, 1);
-//        CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 6, CyFalse, 1);
-//        CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 6, CyTrue , 1);
-//        CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 6, CyTrue , 1);
-
-        CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 1, CyFalse, 1); // ADC A: Brake early
-        CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 1, CyFalse, 1); // ADC B: Brake early
-        CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 1, CyFalse, 1); // DAC: Empty completely
-        CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 1, CyFalse, 1); // Unused: Empty completely
+    // CONFIGURE ALL 4 SOCKETS TO THE GPIF ---
+    CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 1, CyFalse, 1); // ADC A: Brake early
+    CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 1, CyFalse, 1); // ADC B: Brake early
+    CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 1, CyFalse, 1); // DAC: Empty completely
+    CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 1, CyFalse, 1); // Unused: Empty completely
 /* -----------------------------------------------------------------------------*/
+
+/* =========================== Added By Ahmed.Sahwky ===========================*/
+    // --- ADD THIS BLOCK TO REBOOT THE GPIO CLOCK ---
+    CyU3PGpioClock_t gpioClock;
+    gpioClock.fastClkDiv = 2;
+    gpioClock.slowClkDiv = 0;
+    gpioClock.simpleDiv  = CY_U3P_GPIO_SIMPLE_DIV_BY_2;
+    gpioClock.clkSrc     = CY_U3P_SYS_CLK;
+    gpioClock.halfDiv    = 0;
+
+    apiRetStatus = CyU3PGpioInit(&gpioClock, NULL);
+    // Ignore the "Already Started" error just in case the architecture changes later
+    if (apiRetStatus != CY_U3P_SUCCESS && apiRetStatus != CY_U3P_ERROR_ALREADY_STARTED) {
+        CyU3PDebugPrint (4, "GPIO Re-Init failed, Error Code = %d\n", apiRetStatus);
+    }
+    // -----------------------------------------------
+
+    CyU3PGpioSimpleConfig_t gpioConf;
+
+    /* Configure LED GPIOs as Outputs */
+    gpioConf.outValue    = CyFalse;  // Start with LEDs OFF
+    gpioConf.driveLowEn  = CyTrue;   // Allow pin to pull to Ground
+    gpioConf.driveHighEn = CyTrue;   // Allow pin to push 3.3V/1.8V
+    gpioConf.inputEn     = CyFalse;  // Disable input buffer
+    gpioConf.intrMode    = CY_U3P_GPIO_NO_INTR;
+
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch1_Led_pin, &gpioConf); // Init LED 1
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 1 Config Fail\n");
+
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch2_Led_pin, &gpioConf); // Init LED 2
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 2 Config Fail\n");
+/* ==============================================================================*/
 
     /* Start the state machine. */
     apiRetStatus = CyU3PGpifSMStart (RESET,ALPHA_RESET);
@@ -933,11 +981,27 @@ void CyFxSwitchtoslFifo(void) {
     io_cfg.isDQ32Bit = CyTrue;
     io_cfg.lppMode   = CY_U3P_IO_MATRIX_LPP_DEFAULT;
 #endif
-    /* No GPIOs are enabled. */
-    io_cfg.gpioSimpleEn[0]  = 0x00000000;
-    io_cfg.gpioSimpleEn[1]  = 0;
-    io_cfg.gpioComplexEn[0] = 0;
-    io_cfg.gpioComplexEn[1] = 0;
+//    /* No GPIOs are enabled. */
+//    io_cfg.gpioSimpleEn[0]  = 0x00000000;
+//    io_cfg.gpioSimpleEn[1]  = 0;
+//    io_cfg.gpioComplexEn[0] = 0;
+//    io_cfg.gpioComplexEn[1] = 0;
+    /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
+      io_cfg.gpioSimpleEn[0]  = 0x00000000;
+      io_cfg.gpioSimpleEn[1]  = 0x00000000 |(1 << (Ch1_Led_pin - 32)) | (1 << (Ch2_Led_pin - 32)); // <--- CHANGE THIS LINE
+      io_cfg.gpioComplexEn[0] = 0;
+      io_cfg.gpioComplexEn[1] = 0;
+//    // 1. First, initialize all registers to 0 to ensure a clean slate
+//    io_cfg.gpioSimpleEn[0]  = 0x00000000;
+//    io_cfg.gpioSimpleEn[1]  = 0x00000000;
+//    io_cfg.gpioComplexEn[0] = 0;
+//    io_cfg.gpioComplexEn[1] = 0;
+//
+//    // 2. Dynamically set the bit in the correct index based on the pin number
+//    // Using |= (bitwise OR) ensures we don't accidentally overwrite other pins if you add more later
+//    io_cfg.gpioSimpleEn[Ch1_Led_pin / 32] |= (1 << (Ch1_Led_pin % 32));
+//    io_cfg.gpioSimpleEn[Ch2_Led_pin / 32] |= (1 << (Ch2_Led_pin % 32));
+      /* -----------------------------------------------------------------------------*/
     status = CyU3PDeviceConfigureIOMatrix (&io_cfg);
     if (status != CY_U3P_SUCCESS) {
     	while (1);		/* Cannot recover from this error. */
