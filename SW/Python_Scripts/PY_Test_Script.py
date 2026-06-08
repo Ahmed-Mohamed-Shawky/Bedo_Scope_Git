@@ -167,7 +167,9 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
         'recovery_msg': "",
         'new_device': None,
         'current_dac_wave': generate_12bit_sine_wave(dac_buffer_size, cycles=1),
-        'lock': threading.Lock()    
+        'lock': threading.Lock(),
+        'led1_on': False,
+        'led2_on': False
     }
 
     def bind_endpoints():
@@ -275,32 +277,26 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     send_dac_btn = Button(ax_send_dac_btn, 'Send One-Shot Buffer to DAC')
     send_dac_btn.color = 'lightblue'
 
-    ax_led1_btn = plt.axes([0.88, 0.18, 0.10, 0.06])
-    led1_btn = Button(ax_led1_btn, 'Toggle LED 1')
-    
-    ax_led2_btn = plt.axes([0.88, 0.10, 0.10, 0.06])
-    led2_btn = Button(ax_led2_btn, 'Toggle LED 2')
-
-    # State trackers for the buttons
-    state['led1_on'] = False
-    state['led2_on'] = False
-
-    def on_led1_clicked(event):
-        if state['device']:
-            state['led1_on'] = not state['led1_on']
-            set_fpga_led(state['device'], led_number=1, turn_on=state['led1_on'])
-            led1_btn.color = 'yellow' if state['led1_on'] else '0.85'
-            fig.canvas.draw_idle()
-
-    def on_led2_clicked(event):
-        if state['device']:
-            state['led2_on'] = not state['led2_on']
-            set_fpga_led(state['device'], led_number=2, turn_on=state['led2_on'])
-            led2_btn.color = 'yellow' if state['led2_on'] else '0.85'
-            fig.canvas.draw_idle()
-
-    led1_btn.on_clicked(on_led1_clicked)
-    led2_btn.on_clicked(on_led2_clicked)
+    # ---------------------------------------------------------
+    # Automated LED Synchronization (Tied to Plot Visibility)
+    # ---------------------------------------------------------
+    def sync_leds_with_channels(*args):
+        if not state['device']: 
+            return
+        
+        # Pull visibility directly from the plot lines
+        ch1_active = lines['0x81_L'].get_visible()
+        ch2_active = lines['0x81_U'].get_visible()
+        
+        # Update LED 1 if state needs to change
+        if state['led1_on'] != ch1_active:
+            state['led1_on'] = ch1_active
+            set_fpga_led(state['device'], 1, ch1_active)
+            
+        # Update LED 2 if state needs to change
+        if state['led2_on'] != ch2_active:
+            state['led2_on'] = ch2_active
+            set_fpga_led(state['device'], 2, ch2_active)
 
     # ---------------------------------------------------------
     # Threading: Async Recovery Worker
@@ -360,8 +356,12 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     # Callbacks
     # ---------------------------------------------------------
     def set_line_visibility(label):
+        # Toggle line visibility
         lines[label].set_visible(not lines[label].get_visible())
+        # Sync the LEDs immediately to match the newly updated visibility state
+        sync_leds_with_channels()
         fig.canvas.draw_idle()
+        
     sw_checkboxes.on_clicked(set_line_visibility)
 
     def update_dac_preview(val):
@@ -532,6 +532,10 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
                 state['new_device'] = None
             state['device'] = new_device
             bind_endpoints()
+            
+            # Instantly sync LEDs to match the initial GUI Plot Visibility state right after FPGA boots up
+            sync_leds_with_channels()
+
             status_text.set_text("System Ready")
             status_text.set_color("green")
             fig.canvas.draw_idle()
