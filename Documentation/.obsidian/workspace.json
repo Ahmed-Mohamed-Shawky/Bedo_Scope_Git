@@ -4,53 +4,34 @@
     "type": "split",
     "children": [
       {
-        "id": "3f96b2bbf0b085d8",
+        "id": "c19dfc015167dbad",
         "type": "tabs",
         "children": [
           {
-            "id": "667f7ffb6c01bed5",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "Cypress_FX3/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en"
-            }
-          },
-          {
-            "id": "0f1eea1f2295e4cf",
+            "id": "decf8328d933ff6a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "FPGA Configuration using FX3.md",
+                "file": "Cypress_FX3/FPGA Configuration using FX3.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
               "title": "FPGA Configuration using FX3"
             }
-          }
-        ],
-        "currentTab": 1
-      },
-      {
-        "id": "f38c1235c35cef13",
-        "type": "tabs",
-        "children": [
+          },
           {
-            "id": "cc91344a0c9efd1d",
+            "id": "4bb27c601c1397b2",
             "type": "leaf",
             "state": {
               "type": "pdf",
               "state": {
                 "file": "Cypress_FX3/PDFs/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf",
-                "page": 1,
-                "left": -17,
-                "top": 296,
-                "zoom": 0.9019607843137255
+                "page": 4,
+                "left": 137,
+                "top": 613,
+                "zoom": 1.9
               },
               "icon": "lucide-file-text",
               "title": "FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en"
@@ -223,22 +204,25 @@
       "pdf-plus:PDF++: Toggle auto-paste": false
     }
   },
-  "active": "0f1eea1f2295e4cf",
+  "active": "decf8328d933ff6a",
   "lastOpenFiles": [
+    "BEDO-Scope Specifications.md",
+    "Description of FX3 Firmware Source Files.md",
     "Cypress_FX3/PDFs/FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf",
-    "FPGA Configuration using FX3.md",
-    "Cypress_FX3/PDFs/Designing with the EZ-USB™ FX3 slave FIFO.pdf",
-    "BEDO-Scope-Digram.drawio",
+    "~$BEDOSCOPE.xlsx",
+    "BEDOSCOPE.xlsx",
     "BEDO-Scope-Digram.svg",
+    "FX3 System-Level Application.md",
+    "Cypress_FX3/FPGA Configuration using FX3.md",
+    "Cypress_FX3/PDFs/Designing with the EZ-USB™ FX3 slave FIFO.pdf",
+    "Cypress_FX3/PDFs/FX3-USB-Controller-datasheet-cyusb301x-cyusb201x.pdf",
+    "Cypress_FX3/PDFs/SPARTAN-7-DataSheet-Overview.pdf",
+    "BEDO-Scope-Digram.drawio",
     "Drawing 2026-06-03 14.41.03.excalidraw.md",
     "Plugins used.md",
     "Cypress_FX3/PDFs",
-    "Cypress_FX3/PDFs/SPARTAN-7-DataSheet-Overview.pdf",
     "Cypress_FX3/BEDO-Scope-Digram.drawio",
     "Cypress_FX3/PDFs/FX3-Explorer-Kit-user-guide-usermanual.pdf",
-    "Cypress_FX3/PDFs/FX3-USB-Controller-datasheet-cyusb301x-cyusb201x.pdf",
-    "Welcome.md",
-    "ADC",
-    "Cypress_FX3"
+    "Welcome.md"
   ]
 }
