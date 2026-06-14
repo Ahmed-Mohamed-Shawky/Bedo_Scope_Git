@@ -33,6 +33,10 @@ EP_FPGA_CONFIG_OUT = 0x01
 # Active Endpoints
 EP_DATA_IN_LIST    = [0x81, 0x82] 
 EP_DAC_OUT         = 0x03
+
+# Custom Vendor Commands
+CMD_LED_STATE      = 0xA5
+CMD_COUPLING_STATE = 0x5A
 # ==============================================================================
 
 if not os.path.exists(CYUSB_DLL_PATH):
@@ -169,7 +173,13 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
         'current_dac_wave': generate_12bit_sine_wave(dac_buffer_size, cycles=1),
         'lock': threading.Lock(),
         'led1_on': False,
-        'led2_on': False
+        'led2_on': False,
+        'led3_on': False,
+        'led4_on': False,
+        'dc_couple_1': False,
+        'dc_couple_2': False,
+        'dc_couple_3': False,
+        'dc_couple_4': False
     }
 
     def bind_endpoints():
@@ -181,7 +191,6 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
         if state['device'] is None:
             return
 
-        # Choose chunk size based on negotiated USB speed
         if state['device'].bSuperSpeed:
             state['chunk_size'] = 1024
         elif state['device'].bHighSpeed:
@@ -189,9 +198,7 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
         else:
             state['chunk_size'] = 64
 
-        # DYNAMICALLY calculate how many chunks we need to reach bytes_to_read_total
         state['num_chunks'] = (bytes_to_read_total + state['chunk_size'] - 1) // state['chunk_size']
-        
         state['rx_buf'] = System.Array[System.Byte](state['chunk_size'])
 
         for ep_addr in EP_DATA_IN_LIST:
@@ -216,12 +223,10 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     ax_adc = fig.add_subplot(2, 1, 1)
     ax_adc.set_title('ADC Input Stream (IN Endpoints)', fontsize=12)
     
-    # Left Y-Axis for 16-bit DAC Loopback (0x82)
     ax_adc.set_ylabel('Amplitude (EP 0x82: 0-4095)', color='#d62728')
     ax_adc.set_ylim(-100, 4200)
     ax_adc.grid(True, linestyle='--', alpha=0.6)
     
-    # Right Y-Axis for 8-bit Split ADCs (0x81)
     ax_adc_8bit = ax_adc.twinx()
     ax_adc_8bit.set_ylabel('Amplitude (EP 0x81: 0-255)', color='#1f77b4')
     ax_adc_8bit.set_ylim(-10, 270)
@@ -240,12 +245,10 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     x_adc = np.arange(samples_per_adc)
     lines = {}
     
-    # Plot 0x81 on the 8-bit axis, 0x82 on the 16-bit axis
     lines['0x81_L'], = ax_adc_8bit.plot(x_adc, np.zeros(samples_per_adc), color='#1f77b4', label='EP 0x81 (Lower 8-bit)', alpha=0.85)
     lines['0x81_U'], = ax_adc_8bit.plot(x_adc, np.zeros(samples_per_adc), color='#ff7f0e', label='EP 0x81 (Upper 8-bit)', alpha=0.85)
     lines['0x82'],   = ax_adc.plot(x_adc, np.zeros(samples_per_adc), color='#d62728', label='EP 0x82 (16-bit Loopback)', alpha=0.85)
     
-    # Combine legends for both axes
     lines_list = [lines['0x81_L'], lines['0x81_U'], lines['0x82']]
     labels_list = [l.get_label() for l in lines_list]
     ax_adc.legend(lines_list, labels_list, loc='upper right')
@@ -266,37 +269,105 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
 
     ax_read_btn = plt.axes([0.33, 0.16, 0.15, 0.06]) 
     read_btn = Button(ax_read_btn, 'Single Read (ADC)')
+    
     ax_cont_btn = plt.axes([0.33, 0.10, 0.15, 0.06]) 
     cont_btn = Button(ax_cont_btn, 'Continuous Read')
     cont_btn.color = 'lightgreen'
 
-    ax_freq_slider = plt.axes([0.55, 0.18, 0.30, 0.04])
-    freq_slider = Slider(ax=ax_freq_slider, label='Sine Cycles', valmin=1, valmax=50, valinit=1, valstep=1, color='purple')
+    ax_freq_slider = plt.axes([0.50, 0.18, 0.16, 0.04])
+    freq_slider = Slider(ax=ax_freq_slider, label='Cycles', valmin=1, valmax=50, valinit=1, valstep=1, color='purple')
 
-    ax_send_dac_btn = plt.axes([0.55, 0.10, 0.30, 0.06])
-    send_dac_btn = Button(ax_send_dac_btn, 'Send One-Shot Buffer to DAC')
+    ax_send_dac_btn = plt.axes([0.50, 0.10, 0.16, 0.06])
+    send_dac_btn = Button(ax_send_dac_btn, 'Send One-Shot DAC')
     send_dac_btn.color = 'lightblue'
 
     # ---------------------------------------------------------
-    # Automated LED Synchronization (Tied to Plot Visibility)
+    # Test Blocks (Ch 3 & 4) AND AC/DC Coupling
+    # ---------------------------------------------------------
+    ax_ch34_leds = plt.axes([0.68, 0.10, 0.08, 0.12])
+    ax_ch34_leds.set_title('LEDs 3 & 4', fontsize=9)
+    ch34_led_checkboxes = CheckButtons(ax_ch34_leds, ['Ch 3', 'Ch 4'], [False, False])
+
+    ax_ch34_coup = plt.axes([0.78, 0.10, 0.08, 0.12])
+    ax_ch34_coup.set_title('DC Coup 3/4', fontsize=9)
+    ch34_coup_checkboxes = CheckButtons(ax_ch34_coup, ['Ch 3', 'Ch 4'], [False, False])
+
+    ax_coupling = plt.axes([0.88, 0.10, 0.10, 0.12])
+    ax_coupling.set_title('DC Coup 1/2', fontsize=9)
+    coupling_checkboxes = CheckButtons(ax_coupling, ['Ch 1 (L)', 'Ch 2 (U)'], [False, False])
+
+    # ---------------------------------------------------------
+    # Automated Hardware Synchronization
     # ---------------------------------------------------------
     def sync_leds_with_channels(*args):
         if not state['device']: 
             return
         
-        # Pull visibility directly from the plot lines
         ch1_active = lines['0x81_L'].get_visible()
         ch2_active = lines['0x81_U'].get_visible()
         
-        # Update LED 1 if state needs to change
         if state['led1_on'] != ch1_active:
             state['led1_on'] = ch1_active
             set_fpga_led(state['device'], 1, ch1_active)
             
-        # Update LED 2 if state needs to change
         if state['led2_on'] != ch2_active:
             state['led2_on'] = ch2_active
             set_fpga_led(state['device'], 2, ch2_active)
+
+    def sync_coupling_state(*args):
+        if not state['device']:
+            return
+            
+        active_couplings = [
+            lbl.get_text() for lbl, act in zip(coupling_checkboxes.labels, coupling_checkboxes.get_status()) if act
+        ]
+        
+        ch1_dc = 'Ch 1 (L)' in active_couplings
+        ch2_dc = 'Ch 2 (U)' in active_couplings
+
+        if state['dc_couple_1'] != ch1_dc:
+            state['dc_couple_1'] = ch1_dc
+            set_fpga_coupling(state['device'], 1, ch1_dc)
+            
+        if state['dc_couple_2'] != ch2_dc:
+            state['dc_couple_2'] = ch2_dc
+            set_fpga_coupling(state['device'], 2, ch2_dc)
+
+    def sync_ch34_state(*args):
+        if not state['device']:
+            return
+            
+        # Update LEDs 3 & 4
+        led_active = [lbl.get_text() for lbl, act in zip(ch34_led_checkboxes.labels, ch34_led_checkboxes.get_status()) if act]
+        ch3_led = 'Ch 3' in led_active
+        ch4_led = 'Ch 4' in led_active
+        
+        if state['led3_on'] != ch3_led:
+            state['led3_on'] = ch3_led
+            set_fpga_led(state['device'], 3, ch3_led)
+            
+        if state['led4_on'] != ch4_led:
+            state['led4_on'] = ch4_led
+            set_fpga_led(state['device'], 4, ch4_led)
+            
+        # Update Coupling 3 & 4
+        coup_active = [lbl.get_text() for lbl, act in zip(ch34_coup_checkboxes.labels, ch34_coup_checkboxes.get_status()) if act]
+        ch3_dc = 'Ch 3' in coup_active
+        ch4_dc = 'Ch 4' in coup_active
+        
+        if state['dc_couple_3'] != ch3_dc:
+            state['dc_couple_3'] = ch3_dc
+            set_fpga_coupling(state['device'], 3, ch3_dc)
+            
+        if state['dc_couple_4'] != ch4_dc:
+            state['dc_couple_4'] = ch4_dc
+            set_fpga_coupling(state['device'], 4, ch4_dc)
+
+    # Bind the sync functions
+    sw_checkboxes.on_clicked(sync_leds_with_channels)
+    coupling_checkboxes.on_clicked(sync_coupling_state)
+    ch34_led_checkboxes.on_clicked(sync_ch34_state)
+    ch34_coup_checkboxes.on_clicked(sync_ch34_state)
 
     # ---------------------------------------------------------
     # Threading: Async Recovery Worker
@@ -356,9 +427,7 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
     # Callbacks
     # ---------------------------------------------------------
     def set_line_visibility(label):
-        # Toggle line visibility
         lines[label].set_visible(not lines[label].get_visible())
-        # Sync the LEDs immediately to match the newly updated visibility state
         sync_leds_with_channels()
         fig.canvas.draw_idle()
         
@@ -451,16 +520,13 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
                     
                 raw_data_8 = raw_data_8[:bytes_to_read_total]
                 
-                # --- BRANCH LOGIC FOR 0x81 (SPLIT 8-BIT) VS 0x82 (UNIFIED 16-BIT) ---
                 if ep_label == '0x81':
                     raw_float = raw_data_8.astype(float)
                     
-                    # Pad missing data with NaN
                     valid_bytes = total_bytes_read
                     if valid_bytes < bytes_to_read_total:
                         raw_float[valid_bytes:] = np.nan
                     
-                    # Plot Upper and Lower 8-bit streams
                     if '0x81_L' in lines:
                         lines['0x81_L'].set_ydata(raw_float[0::2])
                     if '0x81_U' in lines:
@@ -469,15 +535,12 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
                 elif ep_label == '0x82':
                     data_16bit = raw_data_8.view(np.uint16).astype(float)
                     
-                    # Pad missing data with NaN
                     valid_words = total_bytes_read // 2
                     if valid_words < samples_per_adc:
                         data_16bit[valid_words:] = np.nan
                     
-                    # Plot Unified 16-bit stream
                     if '0x82' in lines:
                         lines['0x82'].set_ydata(data_16bit)
-                # --------------------------------------------------------------------
                     
                 status_msg.append(f"{ep_label}: {total_bytes_read}B")
             else:
@@ -533,8 +596,10 @@ def interactive_hybrid_read(initial_device, samples_per_adc=4096):
             state['device'] = new_device
             bind_endpoints()
             
-            # Instantly sync LEDs to match the initial GUI Plot Visibility state right after FPGA boots up
+            # Instantly sync LEDs and Coupling to match GUI state upon connection
             sync_leds_with_channels()
+            sync_coupling_state()
+            sync_ch34_state()
 
             status_text.set_text("System Ready")
             status_text.set_color("green")
@@ -580,35 +645,44 @@ def block_until_hardware_ready():
         time.sleep(1)
 
 # ==============================================================================
-# Channel Leds State Control (Vendor Command 0xAA)
+# Vendor Control Commands
 # ==============================================================================
-def set_fpga_led(device, led_number, turn_on):
-    """
-    Sends a Vendor Command (0xAA) to the FX3 to control GPIO LEDs.
-    :param led_number: 1 or 2 (maps to wIndex)
-    :param turn_on: Boolean (True = ON, False = OFF) (maps to wValue)
-    """
-    if device is None:
-        return False
-        
+def set_fpga_led(device, channel, turn_on):
+    if device is None: return False
     try:
         ctrl_ep = device.ControlEndPt
         ctrl_ep.Target    = CyConst.TGT_DEVICE
         ctrl_ep.ReqType   = CyConst.REQ_VENDOR
         ctrl_ep.Direction = CyConst.DIR_TO_DEVICE
         
-        ctrl_ep.ReqCode   = 0xAA           # Our Custom Command ID!
-        ctrl_ep.Value     = 1 if turn_on else 0 # 1 = ON, 0 = OFF
-        ctrl_ep.Index     = led_number     # Which LED to target
+        ctrl_ep.ReqCode   = CMD_LED_STATE    # 0xA5
+        ctrl_ep.Value     = 1 if turn_on else 0 
+        ctrl_ep.Index     = channel          
         
-        # We are only sending a command, no payload data, so buffer is empty
         tx_ctrl_buf = System.Array[System.Byte](0)
-        
-        # Fire the command
         success, _, _ = ctrl_ep.XferData(tx_ctrl_buf, 0)
         return success
     except Exception as e:
         print(f"LED Control Failed: {e}")
+        return False
+
+def set_fpga_coupling(device, channel, is_dc):
+    if device is None: return False
+    try:
+        ctrl_ep = device.ControlEndPt
+        ctrl_ep.Target    = CyConst.TGT_DEVICE
+        ctrl_ep.ReqType   = CyConst.REQ_VENDOR
+        ctrl_ep.Direction = CyConst.DIR_TO_DEVICE
+        
+        ctrl_ep.ReqCode   = CMD_COUPLING_STATE  # 0x5A
+        ctrl_ep.Value     = 1 if is_dc else 0   # 1 = DC, 0 = AC
+        ctrl_ep.Index     = channel          
+        
+        tx_ctrl_buf = System.Array[System.Byte](0)
+        success, _, _ = ctrl_ep.XferData(tx_ctrl_buf, 0)
+        return success
+    except Exception as e:
+        print(f"Coupling Control Failed: {e}")
         return False
 
 

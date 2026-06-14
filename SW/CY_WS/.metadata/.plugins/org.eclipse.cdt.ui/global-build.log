@@ -1,4 +1,4 @@
-15:21:08 **** Incremental Build of configuration Debug for project ConfigFpgaSlaveFifoSync ****
+13:05:23 **** Incremental Build of configuration Debug for project ConfigFpgaSlaveFifoSync ****
 cs-make all 
 'Building file: ../cyfxslfifosync.c'
 'Invoking: ARM Sourcery Windows GCC C Compiler'
@@ -53,6 +53,6 @@ arm-none-eabi-objdump -h -S ConfigFpgaSlaveFifoSync.elf > "ConfigFpgaSlaveFifoSy
 'Invoking: ARM Sourcery Windows GNU Print Size'
 arm-none-eabi-size  --format=berkeley ConfigFpgaSlaveFifoSync.elf
    text	   data	    bss	    dec	    hex	filename
- 167728	   1452	   6932	 176112	  2aff0	ConfigFpgaSlaveFifoSync.elf
+ 168560	   1452	   6932	 176944	  2b330	ConfigFpgaSlaveFifoSync.elf
 'Finished building: ConfigFpgaSlaveFifoSync.siz'
 ' '

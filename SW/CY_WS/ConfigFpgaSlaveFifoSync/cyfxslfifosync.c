@@ -658,7 +658,6 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
             	}
 /* ------------------------------------------------------------------------------*/
 
-
                 CyU3PUsbStall (wIndex, CyFalse, CyTrue);
                 isHandled = CyTrue;
             }
@@ -666,23 +665,82 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
     }
     else if (bType == CY_U3P_USB_VENDOR_RQT) {
     	CyU3PDebugPrint (4, "\rVendor Request received: %X\r\n", bRequest);
+
 /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
 		// ---------------------------------------------------------
 		// NEW: CUSTOM LED CONTROL COMMAND
     	// ---------------------------------------------------------
+    	uint8_t Selected_Chx_led = 0;
 		if (bRequest == VND_CMD_Chx_Ledstate) {
-			CyU3PDebugPrint(4, "\r\tLED Cmd: LED=%d, State=%d\r\n", wIndex, wValue);
+			CyU3PDebugPrint(4, "\r\tLED Cmd: Channel_%d_Led, State=%d\r\n", wIndex, wValue);
 
-			if (wIndex == Ch1_Windex) {
+			switch (wIndex) {
+				case Ch1_Windex:
+					Selected_Chx_led = Ch1_Led_pin;
+					break;
+				case Ch2_Windex:
+					Selected_Chx_led = Ch2_Led_pin;
+					break;
+				case Ch3_Windex:
+					Selected_Chx_led = Ch3_Led_pin;
+					break;
+				case Ch4_Windex:
+					Selected_Chx_led = Ch4_Led_pin;
+					break;
+				default:
+					Selected_Chx_led = 0;
+					break;
+			}
+
+			if (Selected_Chx_led != 0) {
 				// If wValue is 1, set pin HIGH. Else, set LOW.
-				CyU3PGpioSimpleSetValue(Ch1_Led_pin, (wValue == Led_On) ? CyTrue : CyFalse);
+				CyU3PGpioSimpleSetValue(Selected_Chx_led, (wValue == Led_On) ? CyTrue : CyFalse);
+
+				// Tell the PC we successfully handled the command!
+				CyU3PUsbAckSetup ();
+				isHandled = CyTrue;
 			}
-			else if (wIndex == Ch2_Windex) {
-				CyU3PGpioSimpleSetValue(Ch2_Led_pin, (wValue == Led_On) ? CyTrue : CyFalse);
+			else {
+				isHandled = CyFalse;
 			}
-			// Tell the PC we successfully handled the command!
-			CyU3PUsbAckSetup ();
-			isHandled = CyTrue;
+		}
+
+		// ---------------------------------------------------------
+		// NEW: CUSTOM AC-DC COUPLING CONTROL COMMAND
+    	// ---------------------------------------------------------
+    	uint8_t Selected_Chx_Coupling_Pin = 0;
+		if (bRequest == VND_CMD_Chx_AC_DC_Coupling) {
+			CyU3PDebugPrint(4, "\r\tLED Cmd: Channel_%d_Led, State=%d\r\n", wIndex, wValue);
+
+			switch (wIndex) {
+				case Ch1_Windex:
+					Selected_Chx_Coupling_Pin = Ch1_Coupling_pin;
+					break;
+				case Ch2_Windex:
+					Selected_Chx_Coupling_Pin = Ch2_Coupling_pin;
+					break;
+				case Ch3_Windex:
+					Selected_Chx_Coupling_Pin = Ch3_Coupling_pin;
+					break;
+				case Ch4_Windex:
+					Selected_Chx_Coupling_Pin = Ch4_Coupling_pin;
+					break;
+				default:
+					Selected_Chx_Coupling_Pin = 0;
+					break;
+			}
+
+			if (Selected_Chx_Coupling_Pin != 0) {
+				// If wValue is 1, set pin HIGH. Else, set LOW.
+				CyU3PGpioSimpleSetValue(Selected_Chx_Coupling_Pin, (wValue == DC_Coupling) ? CyTrue : CyFalse);
+
+				// Tell the PC we successfully handled the command!
+				CyU3PUsbAckSetup ();
+				isHandled = CyTrue;
+			}
+			else {
+				isHandled = CyFalse;
+			}
 		}
 /* ------------------------------------------------------------------------------*/
     	if (bRequest == VND_CMD_SLAVESER_CFGLOAD) {
@@ -839,11 +897,24 @@ void CyFxSlFifoApplnInit (void) {
     gpioConf.inputEn     = CyFalse;  // Disable input buffer
     gpioConf.intrMode    = CY_U3P_GPIO_NO_INTR;
 
+    //Led Pins Init
     apiRetStatus = CyU3PGpioSetSimpleConfig(Ch1_Led_pin, &gpioConf); // Init LED 1
     if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 1 Config Fail\n");
-
     apiRetStatus = CyU3PGpioSetSimpleConfig(Ch2_Led_pin, &gpioConf); // Init LED 2
     if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 2 Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch3_Led_pin, &gpioConf); // Init LED 3
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 3 Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch4_Led_pin, &gpioConf); // Init LED 4
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "LED 4 Config Fail\n");
+    //AC-DC Coupling Pins Init
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch1_Coupling_pin, &gpioConf); // Init Ch 1 Coupling
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch1 Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch2_Coupling_pin, &gpioConf); // Init Ch 2 Coupling
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch2 Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch3_Coupling_pin, &gpioConf); // Init Ch 3 Coupling
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch3 Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(Ch4_Coupling_pin, &gpioConf); // Init Ch 4 Coupling
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch4 Config Fail\n");
 /* ==============================================================================*/
 
     /* Start the state machine. */
@@ -987,20 +1058,32 @@ void CyFxSwitchtoslFifo(void) {
 //    io_cfg.gpioComplexEn[0] = 0;
 //    io_cfg.gpioComplexEn[1] = 0;
     /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
-      io_cfg.gpioSimpleEn[0]  = 0x00000000;
-      io_cfg.gpioSimpleEn[1]  = 0x00000000 |(1 << (Ch1_Led_pin - 32)) | (1 << (Ch2_Led_pin - 32)); // <--- CHANGE THIS LINE
-      io_cfg.gpioComplexEn[0] = 0;
-      io_cfg.gpioComplexEn[1] = 0;
-//    // 1. First, initialize all registers to 0 to ensure a clean slate
-//    io_cfg.gpioSimpleEn[0]  = 0x00000000;
-//    io_cfg.gpioSimpleEn[1]  = 0x00000000;
-//    io_cfg.gpioComplexEn[0] = 0;
-//    io_cfg.gpioComplexEn[1] = 0;
-//
-//    // 2. Dynamically set the bit in the correct index based on the pin number
-//    // Using |= (bitwise OR) ensures we don't accidentally overwrite other pins if you add more later
-//    io_cfg.gpioSimpleEn[Ch1_Led_pin / 32] |= (1 << (Ch1_Led_pin % 32));
-//    io_cfg.gpioSimpleEn[Ch2_Led_pin / 32] |= (1 << (Ch2_Led_pin % 32));
+//      io_cfg.gpioSimpleEn[0]  = 0x00000000;
+//      io_cfg.gpioSimpleEn[1]  = 0x00000000
+//		| (1 << (Ch1_Led_pin - 32)) | (1 << (Ch2_Led_pin - 32))
+//		| (1 << (Ch3_Led_pin - 32)) | (1 << (Ch4_Led_pin - 32))
+//		| (1 << (Ch1_Coupling_pin - 32)) | (1 << (Ch2_Coupling_pin - 32))
+//		| (1 << (Ch3_Coupling_pin - 32)) | (1 << (Ch4_Coupling_pin - 32));
+//      io_cfg.gpioComplexEn[0] = 0;
+//      io_cfg.gpioComplexEn[1] = 0;
+
+    // 1. First, initialize all registers to 0 to ensure a clean slate
+    io_cfg.gpioSimpleEn[0]  = 0x00000000;
+    io_cfg.gpioSimpleEn[1]  = 0x00000000;
+    io_cfg.gpioComplexEn[0] = 0;
+    io_cfg.gpioComplexEn[1] = 0;
+
+    // 2. Dynamically set the bit in the correct index based on the pin number
+    // Using |= (bitwise OR) ensures we don't accidentally overwrite other pins if you add more later
+    io_cfg.gpioSimpleEn[Ch1_Led_pin / 32] |= (1 << (Ch1_Led_pin % 32));
+    io_cfg.gpioSimpleEn[Ch2_Led_pin / 32] |= (1 << (Ch2_Led_pin % 32));
+    io_cfg.gpioSimpleEn[Ch3_Led_pin / 32] |= (1 << (Ch3_Led_pin % 32));
+    io_cfg.gpioSimpleEn[Ch4_Led_pin / 32] |= (1 << (Ch4_Led_pin % 32));
+
+    io_cfg.gpioSimpleEn[Ch1_Coupling_pin / 32] |= (1 << (Ch1_Coupling_pin % 32));
+    io_cfg.gpioSimpleEn[Ch2_Coupling_pin / 32] |= (1 << (Ch2_Coupling_pin % 32));
+    io_cfg.gpioSimpleEn[Ch3_Coupling_pin / 32] |= (1 << (Ch3_Coupling_pin % 32));
+    io_cfg.gpioSimpleEn[Ch4_Coupling_pin / 32] |= (1 << (Ch4_Coupling_pin % 32));
       /* -----------------------------------------------------------------------------*/
     status = CyU3PDeviceConfigureIOMatrix (&io_cfg);
     if (status != CY_U3P_SUCCESS) {

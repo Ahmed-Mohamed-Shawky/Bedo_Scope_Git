@@ -31,19 +31,37 @@
 
 
 /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
-// Define GPIO Pins
-#define Ch1_Led_pin 33	//Ch1 Status Led
-#define Ch2_Led_pin 35	//Ch2 Status Led
+// *********** Define GPIO Pins ***********
+//Led Pins
+#define Ch1_Led_pin 		33	//Ch1 Status Led GPIO[33] -> K2
+#define Ch2_Led_pin 		35	//Ch2 Status Led GPIO[35] -> K1
+#define Ch3_Led_pin 		39	//Ch1 Status Led GPIO[39] -> H2
+#define Ch4_Led_pin 		42	//Ch2 Status Led GPIO[42] -> G2
+//AC-DC Coupling pins
+#define Ch1_Coupling_pin 	38	//Ch1 Status Led GPIO[38] -> J1
+#define Ch2_Coupling_pin 	36	//Ch2 Status Led GPIO[36] -> J2
+#define Ch3_Coupling_pin 	37	//Ch1 Status Led GPIO[37] -> J3
+#define Ch4_Coupling_pin 	34	//Ch2 Status Led GPIO[34] -> J4
 
-// Define Vendor Commands
-#define VND_CMD_Chx_Ledstate	0xAA
-	// Define Led Channels (wIndex)	"Led Number"
-	#define	Ch1_Windex 		  1
-	#define	Ch2_Windex		  2
+// *********** Define Vendor Commands ***********
+// Define Led Channels (wIndex)	"Channel Number"
+#define	Ch1_Windex 		  1
+#define	Ch2_Windex		  2
+#define	Ch3_Windex		  3
+#define	Ch4_Windex		  4
 
-	// Define Led states   (wValue)
-	#define Led_Off			  0
-	#define Led_On			  1
+// Channels State Led Commands
+#define VND_CMD_Chx_Ledstate		0xA5
+	// Define Led states    	(wValue)
+	#define Led_Off			  		0
+	#define Led_On			  		1
+
+// Channels Coupling State Commands
+#define VND_CMD_Chx_AC_DC_Coupling	0x5A
+	// Define Coupling states    (wValue)
+	#define AC_Coupling		   		0
+	#define DC_Coupling				1
+
 
 /* -----------------------------------------------------------------------------*/
 
