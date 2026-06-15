@@ -3,8 +3,9 @@ import os
 import time
 import threading
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.widgets import Button, CheckButtons, Slider
+
+import pyqtgraph as pg
+from PySide6 import QtCore, QtWidgets, QtGui
 
 import clr
 import System
@@ -150,500 +151,6 @@ def generate_12bit_sine_wave(num_samples=4096, cycles=1):
     sine_wave = 2047.5 * np.sin(t) + 2047.5
     return sine_wave.astype(np.uint16)
 
-
-# ==============================================================================
-# MAIN GUI AND HARDWARE MANAGER
-# ==============================================================================
-def interactive_hybrid_read(initial_device, samples_per_adc=4096):
-    dac_buffer_size = 4096
-    bytes_to_read_total = samples_per_adc * 2 
-    
-    state = {
-        'device': initial_device,
-        'ep_dict': {},
-        'ep_dac': None,
-        'ep_labels': [],
-        'chunk_size': 64,
-        'num_chunks': 32,
-        'rx_buf': None,             
-        'continuous_mode': False,
-        'recovering': False,
-        'recovery_msg': "",
-        'new_device': None,
-        'current_dac_wave': generate_12bit_sine_wave(dac_buffer_size, cycles=1),
-        'lock': threading.Lock(),
-        'led1_on': False,
-        'led2_on': False,
-        'led3_on': False,
-        'led4_on': False,
-        'dc_couple_1': False,
-        'dc_couple_2': False,
-        'dc_couple_3': False,
-        'dc_couple_4': False
-    }
-
-    def bind_endpoints():
-        state['ep_dict'].clear()
-        state['ep_labels'].clear()
-        state['ep_dac'] = None
-        state['rx_buf'] = None
-
-        if state['device'] is None:
-            return
-
-        if state['device'].bSuperSpeed:
-            state['chunk_size'] = 1024
-        elif state['device'].bHighSpeed:
-            state['chunk_size'] = 512
-        else:
-            state['chunk_size'] = 64
-
-        state['num_chunks'] = (bytes_to_read_total + state['chunk_size'] - 1) // state['chunk_size']
-        state['rx_buf'] = System.Array[System.Byte](state['chunk_size'])
-
-        for ep_addr in EP_DATA_IN_LIST:
-            ep = state['device'].EndPointOf(ep_addr)
-            if ep is not None:
-                ep.TimeOut = 50 
-                ep.Reset()
-                label = f"0x{ep_addr:02X}"
-                state['ep_dict'][label] = ep
-                state['ep_labels'].append(label)
-
-        state['ep_dac'] = state['device'].EndPointOf(EP_DAC_OUT)
-
-    bind_endpoints()
-
-    # ---------------------------------------------------------
-    # GUI Setup
-    # ---------------------------------------------------------
-    fig = plt.figure(figsize=(14, 8))
-    plt.subplots_adjust(bottom=0.35, hspace=0.3) 
-
-    ax_adc = fig.add_subplot(2, 1, 1)
-    ax_adc.set_title('ADC Input Stream (IN Endpoints)', fontsize=12)
-    
-    ax_adc.set_ylabel('Amplitude (EP 0x82: 0-4095)', color='#d62728')
-    ax_adc.set_ylim(-100, 4200)
-    ax_adc.grid(True, linestyle='--', alpha=0.6)
-    
-    ax_adc_8bit = ax_adc.twinx()
-    ax_adc_8bit.set_ylabel('Amplitude (EP 0x81: 0-255)', color='#1f77b4')
-    ax_adc_8bit.set_ylim(-10, 270)
-    
-    status_text = ax_adc.text(0.01, 0.98, 'System Ready', transform=ax_adc.transAxes, 
-                              fontsize=10, color='green', verticalalignment='top', 
-                              bbox=dict(facecolor='white', alpha=0.8, edgecolor='none'), zorder=10)
-
-    ax_dac = fig.add_subplot(2, 1, 2)
-    ax_dac.set_title('DAC Output Buffer Preview (OUT Endpoint 0x03)', fontsize=12)
-    ax_dac.set_ylabel('Amplitude (0-4095)')
-    ax_dac.set_xlabel('Sample Number')
-    ax_dac.set_ylim(-100, 4200)
-    ax_dac.grid(True, linestyle='--', alpha=0.6)
-
-    x_adc = np.arange(samples_per_adc)
-    lines = {}
-    
-    lines['0x81_L'], = ax_adc_8bit.plot(x_adc, np.zeros(samples_per_adc), color='#1f77b4', label='EP 0x81 (Lower 8-bit)', alpha=0.85)
-    lines['0x81_U'], = ax_adc_8bit.plot(x_adc, np.zeros(samples_per_adc), color='#ff7f0e', label='EP 0x81 (Upper 8-bit)', alpha=0.85)
-    lines['0x82'],   = ax_adc.plot(x_adc, np.zeros(samples_per_adc), color='#d62728', label='EP 0x82 (16-bit Loopback)', alpha=0.85)
-    
-    lines_list = [lines['0x81_L'], lines['0x81_U'], lines['0x82']]
-    labels_list = [l.get_label() for l in lines_list]
-    ax_adc.legend(lines_list, labels_list, loc='upper right')
-
-    x_dac = np.arange(dac_buffer_size)
-    dac_line, = ax_dac.plot(x_dac, state['current_dac_wave'], color='purple', label='DAC Waveform (12-bit)')
-    ax_dac.legend(loc='upper right')
-
-    # Widgets
-    ax_hw_toggles = plt.axes([0.05, 0.10, 0.10, 0.12]) 
-    ax_hw_toggles.set_title('Read EPs', fontsize=9)
-    hw_checkboxes = CheckButtons(ax_hw_toggles, [f"0x{ep:02X}" for ep in EP_DATA_IN_LIST], [True, True])
-
-    line_labels = list(lines.keys())
-    ax_sw_toggles = plt.axes([0.16, 0.10, 0.15, 0.12])
-    ax_sw_toggles.set_title('Plot Visibility', fontsize=9)
-    sw_checkboxes = CheckButtons(ax=ax_sw_toggles, labels=line_labels, actives=[True]*len(line_labels))
-
-    ax_read_btn = plt.axes([0.33, 0.16, 0.15, 0.06]) 
-    read_btn = Button(ax_read_btn, 'Single Read (ADC)')
-    
-    ax_cont_btn = plt.axes([0.33, 0.10, 0.15, 0.06]) 
-    cont_btn = Button(ax_cont_btn, 'Continuous Read')
-    cont_btn.color = 'lightgreen'
-
-    ax_freq_slider = plt.axes([0.50, 0.18, 0.16, 0.04])
-    freq_slider = Slider(ax=ax_freq_slider, label='Cycles', valmin=1, valmax=50, valinit=1, valstep=1, color='purple')
-
-    ax_send_dac_btn = plt.axes([0.50, 0.10, 0.16, 0.06])
-    send_dac_btn = Button(ax_send_dac_btn, 'Send One-Shot DAC')
-    send_dac_btn.color = 'lightblue'
-
-    # ---------------------------------------------------------
-    # Test Blocks (Ch 3 & 4) AND AC/DC Coupling
-    # ---------------------------------------------------------
-    ax_ch34_leds = plt.axes([0.68, 0.10, 0.08, 0.12])
-    ax_ch34_leds.set_title('LEDs 3 & 4', fontsize=9)
-    ch34_led_checkboxes = CheckButtons(ax_ch34_leds, ['Ch 3', 'Ch 4'], [False, False])
-
-    ax_ch34_coup = plt.axes([0.78, 0.10, 0.08, 0.12])
-    ax_ch34_coup.set_title('DC Coup 3/4', fontsize=9)
-    ch34_coup_checkboxes = CheckButtons(ax_ch34_coup, ['Ch 3', 'Ch 4'], [False, False])
-
-    ax_coupling = plt.axes([0.88, 0.10, 0.10, 0.12])
-    ax_coupling.set_title('DC Coup 1/2', fontsize=9)
-    coupling_checkboxes = CheckButtons(ax_coupling, ['Ch 1 (L)', 'Ch 2 (U)'], [False, False])
-
-    # ---------------------------------------------------------
-    # Automated Hardware Synchronization
-    # ---------------------------------------------------------
-    def sync_leds_with_channels(*args):
-        if not state['device']: 
-            return
-        
-        ch1_active = lines['0x81_L'].get_visible()
-        ch2_active = lines['0x81_U'].get_visible()
-        
-        if state['led1_on'] != ch1_active:
-            state['led1_on'] = ch1_active
-            set_fpga_led(state['device'], 1, ch1_active)
-            
-        if state['led2_on'] != ch2_active:
-            state['led2_on'] = ch2_active
-            set_fpga_led(state['device'], 2, ch2_active)
-
-    def sync_coupling_state(*args):
-        if not state['device']:
-            return
-            
-        active_couplings = [
-            lbl.get_text() for lbl, act in zip(coupling_checkboxes.labels, coupling_checkboxes.get_status()) if act
-        ]
-        
-        ch1_dc = 'Ch 1 (L)' in active_couplings
-        ch2_dc = 'Ch 2 (U)' in active_couplings
-
-        if state['dc_couple_1'] != ch1_dc:
-            state['dc_couple_1'] = ch1_dc
-            set_fpga_coupling(state['device'], 1, ch1_dc)
-            
-        if state['dc_couple_2'] != ch2_dc:
-            state['dc_couple_2'] = ch2_dc
-            set_fpga_coupling(state['device'], 2, ch2_dc)
-
-    def sync_ch34_state(*args):
-        if not state['device']:
-            return
-            
-        # Update LEDs 3 & 4
-        led_active = [lbl.get_text() for lbl, act in zip(ch34_led_checkboxes.labels, ch34_led_checkboxes.get_status()) if act]
-        ch3_led = 'Ch 3' in led_active
-        ch4_led = 'Ch 4' in led_active
-        
-        if state['led3_on'] != ch3_led:
-            state['led3_on'] = ch3_led
-            set_fpga_led(state['device'], 3, ch3_led)
-            
-        if state['led4_on'] != ch4_led:
-            state['led4_on'] = ch4_led
-            set_fpga_led(state['device'], 4, ch4_led)
-            
-        # Update Coupling 3 & 4
-        coup_active = [lbl.get_text() for lbl, act in zip(ch34_coup_checkboxes.labels, ch34_coup_checkboxes.get_status()) if act]
-        ch3_dc = 'Ch 3' in coup_active
-        ch4_dc = 'Ch 4' in coup_active
-        
-        if state['dc_couple_3'] != ch3_dc:
-            state['dc_couple_3'] = ch3_dc
-            set_fpga_coupling(state['device'], 3, ch3_dc)
-            
-        if state['dc_couple_4'] != ch4_dc:
-            state['dc_couple_4'] = ch4_dc
-            set_fpga_coupling(state['device'], 4, ch4_dc)
-
-    # Bind the sync functions
-    sw_checkboxes.on_clicked(sync_leds_with_channels)
-    coupling_checkboxes.on_clicked(sync_coupling_state)
-    ch34_led_checkboxes.on_clicked(sync_ch34_state)
-    ch34_coup_checkboxes.on_clicked(sync_ch34_state)
-
-    # ---------------------------------------------------------
-    # Threading: Async Recovery Worker
-    # ---------------------------------------------------------
-    def recovery_worker():
-        while True:
-            with state['lock']:
-                still_recovering = state['recovering']
-            if not still_recovering:
-                return
-
-            app_dev  = get_usb_device(APPLICATION_PID)
-            boot_dev = get_usb_device(BOOTLOADER_PID)
-
-            if app_dev:
-                with state['lock']:
-                    state['recovery_msg'] = "FX3 Detected. Configuring FPGA..."
-
-                if configure_fpga(app_dev, FPGA_BIN_PATH):
-                    with state['lock']:
-                        state['new_device'] = app_dev
-                        state['recovering'] = False
-                    return
-                else:
-                    reboot_fx3_to_bootloader(app_dev)
-
-            elif boot_dev:
-                with state['lock']:
-                    state['recovery_msg'] = "Bootloader Detected. Flashing FX3..."
-                flash_fx3_ram(boot_dev, FX3_IMG_PATH)
-                time.sleep(1.5)
-
-            else:
-                with state['lock']:
-                    state['recovery_msg'] = "HARDWARE DISCONNECTED. Searching..."
-
-            time.sleep(1)
-
-    def trigger_recovery():
-        with state['lock']:
-            if state['recovering']:
-                return
-            state['recovering'] = True
-            state['recovery_msg'] = "HARDWARE DISCONNECTED. Searching..."
-
-        state['continuous_mode'] = False
-        cont_btn.label.set_text('Continuous Read')
-        cont_btn.color = 'lightgreen'
-        
-        status_text.set_text("HARDWARE DISCONNECTED. Searching...")
-        status_text.set_color("red")
-        fig.canvas.draw_idle()
-        
-        threading.Thread(target=recovery_worker, daemon=True).start()
-
-    # ---------------------------------------------------------
-    # Callbacks
-    # ---------------------------------------------------------
-    def set_line_visibility(label):
-        lines[label].set_visible(not lines[label].get_visible())
-        sync_leds_with_channels()
-        fig.canvas.draw_idle()
-        
-    sw_checkboxes.on_clicked(set_line_visibility)
-
-    def update_dac_preview(val):
-        state['current_dac_wave'] = generate_12bit_sine_wave(dac_buffer_size, int(freq_slider.val))
-        dac_line.set_ydata(state['current_dac_wave'])
-        fig.canvas.draw_idle()
-    freq_slider.on_changed(update_dac_preview)
-
-    def on_send_dac_clicked(event):
-        with state['lock']:
-            currently_recovering = state['recovering']
-        if currently_recovering or state['ep_dac'] is None:
-            return
-        try:
-            wave_bytes = state['current_dac_wave'].tobytes()
-            tx_buf = System.Array[System.Byte](wave_bytes)
-            state['ep_dac'].TimeOut = 1000
-            
-            success, tx_buf, bytes_sent = state['ep_dac'].XferData(tx_buf, len(wave_bytes))
-            
-            if success:
-                status_text.set_text(f"DAC Send: OK ({bytes_sent}B)")
-                status_text.set_color("blue")
-                print(f"[DAC] Successfully sent {bytes_sent} bytes to EP 0x03.")
-            else:
-                status_text.set_text("DAC Send: TIMEOUT (FPGA Stall)")
-                status_text.set_color("orange")
-                print("[DAC ERROR] Transfer timed out. FPGA not asserting SLRD_N.")
-                state['ep_dac'].Reset() 
-                
-        except Exception as e:
-            print(f"[HARDWARE EXCEPTION] Connection lost during DAC send: {e}")
-            trigger_recovery()
-            
-        fig.canvas.draw_idle()
-
-    send_dac_btn.on_clicked(on_send_dac_clicked)
-
-    def perform_usb_read():
-        with state['lock']:
-            currently_recovering = state['recovering']
-        if currently_recovering:
-            return
-
-        if state['rx_buf'] is None:
-            return
-
-        active_labels = [
-            label.get_text()
-            for label, active in zip(hw_checkboxes.labels, hw_checkboxes.get_status())
-            if active
-        ]
-        
-        status_msg = []
-        for ep_label in state['ep_labels']:
-            if ep_label not in active_labels:
-                continue
-            
-            ep = state['ep_dict'].get(ep_label)
-            if not ep:
-                continue
-
-            all_raw_data = []
-            total_bytes_read = 0
-            rx_buf = state['rx_buf']
-
-            try:
-                for _ in range(state['num_chunks']):
-                    success, rx_buf_out, bytes_read = ep.XferData(rx_buf, state['chunk_size'])
-                    if success and bytes_read > 0:
-                        chunk_arr = np.fromiter(rx_buf_out, dtype=np.uint8, count=bytes_read)
-                        all_raw_data.append(chunk_arr)
-                        total_bytes_read += bytes_read
-                        if bytes_read < state['chunk_size']:
-                            break
-                    else:
-                        break 
-            except Exception:
-                trigger_recovery()
-                return
-            
-            if total_bytes_read > 0:
-                raw_data_8 = np.concatenate(all_raw_data)
-                
-                if total_bytes_read < bytes_to_read_total:
-                    raw_data_8 = np.pad(raw_data_8, (0, bytes_to_read_total - total_bytes_read), constant_values=0)
-                    
-                raw_data_8 = raw_data_8[:bytes_to_read_total]
-                
-                if ep_label == '0x81':
-                    raw_float = raw_data_8.astype(float)
-                    
-                    valid_bytes = total_bytes_read
-                    if valid_bytes < bytes_to_read_total:
-                        raw_float[valid_bytes:] = np.nan
-                    
-                    if '0x81_L' in lines:
-                        lines['0x81_L'].set_ydata(raw_float[0::2])
-                    if '0x81_U' in lines:
-                        lines['0x81_U'].set_ydata(raw_float[1::2])
-                        
-                elif ep_label == '0x82':
-                    data_16bit = raw_data_8.view(np.uint16).astype(float)
-                    
-                    valid_words = total_bytes_read // 2
-                    if valid_words < samples_per_adc:
-                        data_16bit[valid_words:] = np.nan
-                    
-                    if '0x82' in lines:
-                        lines['0x82'].set_ydata(data_16bit)
-                    
-                status_msg.append(f"{ep_label}: {total_bytes_read}B")
-            else:
-                status_msg.append(f"{ep_label}: Timeout")
-
-        with state['lock']:
-            currently_recovering = state['recovering']
-        if status_msg and not currently_recovering:
-            status_text.set_text(" | ".join(status_msg))
-            status_text.set_color("red" if "Timeout" in status_text.get_text() else "green")
-            fig.canvas.draw_idle()
-
-
-    def on_single_read_clicked(event):
-        if not state['continuous_mode']:
-            perform_usb_read()
-
-    def on_cont_clicked(event):
-        with state['lock']:
-            currently_recovering = state['recovering']
-        if currently_recovering:
-            return
-        
-        state['continuous_mode'] = not state['continuous_mode']
-        if state['continuous_mode']:
-            cont_btn.label.set_text('Stop Continuous')
-            cont_btn.color = 'salmon'
-        else:
-            cont_btn.label.set_text('Continuous Read')
-            cont_btn.color = 'lightgreen'
-        fig.canvas.draw_idle()
-
-    read_btn.on_clicked(on_single_read_clicked)
-    cont_btn.on_clicked(on_cont_clicked)
-
-    def background_task_tick():
-        with state['lock']:
-            currently_recovering = state['recovering']
-            recovery_msg         = state['recovery_msg']
-            new_device           = state['new_device']
-
-        if currently_recovering:
-            if status_text.get_text() != recovery_msg:
-                status_text.set_text(recovery_msg)
-                color = "red" if "Searching" in recovery_msg else "orange"
-                status_text.set_color(color)
-                fig.canvas.draw_idle()
-            return
-
-        if new_device is not None:
-            with state['lock']:
-                state['new_device'] = None
-            state['device'] = new_device
-            bind_endpoints()
-            
-            # Instantly sync LEDs and Coupling to match GUI state upon connection
-            sync_leds_with_channels()
-            sync_coupling_state()
-            sync_ch34_state()
-
-            status_text.set_text("System Ready")
-            status_text.set_color("green")
-            fig.canvas.draw_idle()
-
-        if state['continuous_mode']: 
-            perform_usb_read()
-
-    bg_timer = fig.canvas.new_timer(interval=50)
-    bg_timer.add_callback(background_task_tick)
-    bg_timer.start()
-
-    print("\n>>> GUI launched. Disconnects are handled entirely in the background. <<<")
-    plt.show()
-
-# ==============================================================================
-# INITIAL STARTUP SCRIPT
-# ==============================================================================
-def block_until_hardware_ready():
-    print("--- FX3 & FPGA DAQ Testing Suite ---")
-    print("Waiting for Hardware connection...")
-    
-    while True:
-        app_dev  = get_usb_device(APPLICATION_PID)
-        boot_dev = get_usb_device(BOOTLOADER_PID)
-
-        if app_dev:
-            print(f"Detected FX3 App Mode. Configuring FPGA...")
-            if configure_fpga(app_dev, FPGA_BIN_PATH):
-                print("Hardware successfully initialized!")
-                return app_dev
-            else:
-                print("FPGA Configuration failed. Rebooting to Bootloader...")
-                reboot_fx3_to_bootloader(app_dev)
-        elif boot_dev:
-            print("Detected FX3 Bootloader. Flashing Firmware...")
-            if flash_fx3_ram(boot_dev, FX3_IMG_PATH):
-                print("Flash successful. Waiting for re-enumeration...")
-                time.sleep(1.5)
-            else:
-                print("Flash failed. Retrying...")
-        
-        time.sleep(1)
-
 # ==============================================================================
 # Vendor Control Commands
 # ==============================================================================
@@ -685,11 +192,539 @@ def set_fpga_coupling(device, channel, is_dc):
         print(f"Coupling Control Failed: {e}")
         return False
 
+# ==============================================================================
+# MAIN GUI AND HARDWARE MANAGER (PyQtGraph)
+# ==============================================================================
+class DaqGui(QtWidgets.QMainWindow):
+    def __init__(self, initial_device, samples_per_adc=4096):
+        super().__init__()
+        self.setWindowTitle("FX3 & FPGA DAQ Testing Suite (PyQtGraph)")
+        self.resize(1200, 800)
+        
+        self.samples_per_adc = samples_per_adc
+        self.dac_buffer_size = 4096
+        self.bytes_to_read_total = self.samples_per_adc * 2
+        
+        self.state = {
+            'device': initial_device,
+            'ep_dict': {},
+            'ep_dac': None,
+            'ep_labels': [],
+            'chunk_size': 64,
+            'num_chunks': 32,
+            'rx_buf': None,
+            'continuous_mode': False,
+            'recovering': False,
+            'recovery_msg': "",
+            'new_device': None,
+            'current_dac_wave': generate_12bit_sine_wave(self.dac_buffer_size, cycles=1),
+            'lock': threading.Lock(),
+            'led1_on': False,
+            'led2_on': False,
+            'led3_on': False,
+            'led4_on': False,
+            'dc_couple_1': False,
+            'dc_couple_2': False,
+            'dc_couple_3': False,
+            'dc_couple_4': False
+        }
+
+        # Arrays for plots
+        self.x_adc = np.arange(self.samples_per_adc)
+        self.x_dac = np.arange(self.dac_buffer_size)
+        
+        self.init_ui()
+        self.bind_endpoints()
+        
+        # Start GUI background timer
+        self.timer = QtCore.QTimer()
+        self.timer.timeout.connect(self.background_task_tick)
+        self.timer.start(50)
+
+    def init_ui(self):
+        central_widget = QtWidgets.QWidget()
+        self.setCentralWidget(central_widget)
+        main_layout = QtWidgets.QHBoxLayout(central_widget)
+        
+        # --- Left Panel: Controls ---
+        control_panel = QtWidgets.QVBoxLayout()
+        control_panel.setAlignment(QtCore.Qt.AlignTop)
+        
+        # Status Label
+        self.status_lbl = QtWidgets.QLabel("System Ready")
+        self.status_lbl.setStyleSheet("color: green; font-weight: bold; font-size: 14px;")
+        control_panel.addWidget(self.status_lbl)
+        
+        # Read EPs Checkboxes
+        control_panel.addWidget(QtWidgets.QLabel("<b>Read EPs</b>"))
+        self.cb_read_81 = QtWidgets.QCheckBox("0x81")
+        self.cb_read_81.setChecked(True)
+        self.cb_read_82 = QtWidgets.QCheckBox("0x82")
+        self.cb_read_82.setChecked(True)
+        control_panel.addWidget(self.cb_read_81)
+        control_panel.addWidget(self.cb_read_82)
+        
+        control_panel.addSpacing(10)
+        
+        # Plot Visibility
+        control_panel.addWidget(QtWidgets.QLabel("<b>Plot Visibility</b>"))
+        self.cb_vis_81_L = QtWidgets.QCheckBox("0x81_L (Ch 1)")
+        self.cb_vis_81_L.setChecked(True)
+        self.cb_vis_81_U = QtWidgets.QCheckBox("0x81_U (Ch 2)")
+        self.cb_vis_81_U.setChecked(True)
+        self.cb_vis_82 = QtWidgets.QCheckBox("0x82 (16-bit Loopback)")
+        self.cb_vis_82.setChecked(True)
+        control_panel.addWidget(self.cb_vis_81_L)
+        control_panel.addWidget(self.cb_vis_81_U)
+        control_panel.addWidget(self.cb_vis_82)
+        
+        self.cb_vis_81_L.stateChanged.connect(self.update_plot_visibility)
+        self.cb_vis_81_U.stateChanged.connect(self.update_plot_visibility)
+        self.cb_vis_82.stateChanged.connect(self.update_plot_visibility)
+
+        control_panel.addSpacing(10)
+        
+        # Action Buttons
+        self.btn_single_read = QtWidgets.QPushButton("Single Read (ADC)")
+        self.btn_single_read.clicked.connect(self.on_single_read_clicked)
+        self.btn_cont_read = QtWidgets.QPushButton("Continuous Read")
+        self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
+        self.btn_cont_read.clicked.connect(self.on_cont_clicked)
+        self.btn_restart_hw = QtWidgets.QPushButton("Restart Hardware")
+        self.btn_restart_hw.setStyleSheet("background-color: #ffcc00; color: black;")
+        self.btn_restart_hw.clicked.connect(self.on_restart_hw_clicked)
+        control_panel.addWidget(self.btn_single_read)
+        control_panel.addWidget(self.btn_cont_read)
+        control_panel.addWidget(self.btn_restart_hw)
+        
+        control_panel.addSpacing(10)
+        
+        # Hardware Toggles
+        control_panel.addWidget(QtWidgets.QLabel("<b>LEDs 3 & 4</b>"))
+        self.cb_led3 = QtWidgets.QCheckBox("Ch 3")
+        self.cb_led4 = QtWidgets.QCheckBox("Ch 4")
+        control_panel.addWidget(self.cb_led3)
+        control_panel.addWidget(self.cb_led4)
+        self.cb_led3.stateChanged.connect(self.sync_ch34_state)
+        self.cb_led4.stateChanged.connect(self.sync_ch34_state)
+        
+        control_panel.addWidget(QtWidgets.QLabel("<b>DC Coupling 1 & 2</b>"))
+        self.cb_dc1 = QtWidgets.QCheckBox("Ch 1 (L)")
+        self.cb_dc2 = QtWidgets.QCheckBox("Ch 2 (U)")
+        control_panel.addWidget(self.cb_dc1)
+        control_panel.addWidget(self.cb_dc2)
+        self.cb_dc1.stateChanged.connect(self.sync_coupling_state)
+        self.cb_dc2.stateChanged.connect(self.sync_coupling_state)
+        
+        control_panel.addWidget(QtWidgets.QLabel("<b>DC Coupling 3 & 4</b>"))
+        self.cb_dc3 = QtWidgets.QCheckBox("Ch 3")
+        self.cb_dc4 = QtWidgets.QCheckBox("Ch 4")
+        control_panel.addWidget(self.cb_dc3)
+        control_panel.addWidget(self.cb_dc4)
+        self.cb_dc3.stateChanged.connect(self.sync_ch34_state)
+        self.cb_dc4.stateChanged.connect(self.sync_ch34_state)
+        
+        control_panel.addSpacing(10)
+        
+        # DAC Controls
+        control_panel.addWidget(QtWidgets.QLabel("<b>DAC Frequency Cycles</b>"))
+        self.slider_freq = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.slider_freq.setMinimum(1)
+        self.slider_freq.setMaximum(50)
+        self.slider_freq.setValue(1)
+        self.slider_freq.valueChanged.connect(self.update_dac_preview)
+        control_panel.addWidget(self.slider_freq)
+        
+        self.btn_send_dac = QtWidgets.QPushButton("Send One-Shot DAC")
+        self.btn_send_dac.setStyleSheet("background-color: lightblue; color: black;")
+        self.btn_send_dac.clicked.connect(self.on_send_dac_clicked)
+        control_panel.addWidget(self.btn_send_dac)
+
+        main_layout.addLayout(control_panel, stretch=1)
+        
+        # --- Right Panel: Plots ---
+        plot_layout = QtWidgets.QVBoxLayout()
+        pg.setConfigOptions(antialias=True)
+        
+        # ADC Plot
+        self.adc_plot = pg.PlotWidget(title="ADC Input Stream (IN Endpoints)")
+        self.adc_plot.showGrid(x=True, y=True, alpha=0.6)
+        self.adc_plot.setYRange(0, 256)
+        self.adc_plot.addLegend(offset=(10, 10))
+        
+        self.line_81_L = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#1f77b4', width=2), name="EP 0x81 (Lower 8-bit)")
+        self.line_81_U = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#ff7f0e', width=2), name="EP 0x81 (Upper 8-bit)")
+        self.line_82 = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#d62728', width=2), name="EP 0x82 (16-bit Loopback)")
+        
+        plot_layout.addWidget(self.adc_plot)
+        
+        # DAC Plot
+        self.dac_plot = pg.PlotWidget(title="DAC Output Buffer Preview (OUT Endpoint 0x03)")
+        self.dac_plot.showGrid(x=True, y=True, alpha=0.6)
+        self.dac_plot.setYRange(-100, 4200)
+        self.dac_plot.setLabel('bottom', 'Sample Number')
+        self.dac_plot.setLabel('left', 'Amplitude (0-4095)')
+        self.dac_plot.addLegend(offset=(10, 10))
+        
+        self.line_dac = self.dac_plot.plot(self.x_dac, self.state['current_dac_wave'], pen=pg.mkPen('#9467bd', width=2), name="DAC Waveform (12-bit)")
+        
+        plot_layout.addWidget(self.dac_plot)
+        
+        main_layout.addLayout(plot_layout, stretch=4)
+        
+        self.update_plot_visibility()
+
+    def bind_endpoints(self):
+        self.state['ep_dict'].clear()
+        self.state['ep_labels'].clear()
+        self.state['ep_dac'] = None
+        self.state['rx_buf'] = None
+
+        if self.state['device'] is None:
+            return
+
+        if self.state['device'].bSuperSpeed:
+            self.state['chunk_size'] = 1024
+        elif self.state['device'].bHighSpeed:
+            self.state['chunk_size'] = 512
+        else:
+            self.state['chunk_size'] = 64
+
+        self.state['num_chunks'] = (self.bytes_to_read_total + self.state['chunk_size'] - 1) // self.state['chunk_size']
+        self.state['rx_buf'] = System.Array[System.Byte](self.state['chunk_size'])
+
+        for ep_addr in EP_DATA_IN_LIST:
+            ep = self.state['device'].EndPointOf(ep_addr)
+            if ep is not None:
+                ep.TimeOut = 50 
+                ep.Reset()
+                label = f"0x{ep_addr:02X}"
+                self.state['ep_dict'][label] = ep
+                self.state['ep_labels'].append(label)
+
+        self.state['ep_dac'] = self.state['device'].EndPointOf(EP_DAC_OUT)
+
+    def sync_leds_with_channels(self):
+        if not self.state['device']: return
+        
+        ch1_active = self.cb_vis_81_L.isChecked()
+        ch2_active = self.cb_vis_81_U.isChecked()
+        
+        if self.state['led1_on'] != ch1_active:
+            self.state['led1_on'] = ch1_active
+            set_fpga_led(self.state['device'], 1, ch1_active)
+            
+        if self.state['led2_on'] != ch2_active:
+            self.state['led2_on'] = ch2_active
+            set_fpga_led(self.state['device'], 2, ch2_active)
+
+    def sync_coupling_state(self):
+        if not self.state['device']: return
+            
+        ch1_dc = self.cb_dc1.isChecked()
+        ch2_dc = self.cb_dc2.isChecked()
+
+        if self.state['dc_couple_1'] != ch1_dc:
+            self.state['dc_couple_1'] = ch1_dc
+            set_fpga_coupling(self.state['device'], 1, ch1_dc)
+            
+        if self.state['dc_couple_2'] != ch2_dc:
+            self.state['dc_couple_2'] = ch2_dc
+            set_fpga_coupling(self.state['device'], 2, ch2_dc)
+
+    def sync_ch34_state(self):
+        if not self.state['device']: return
+            
+        ch3_led = self.cb_led3.isChecked()
+        ch4_led = self.cb_led4.isChecked()
+        if self.state['led3_on'] != ch3_led:
+            self.state['led3_on'] = ch3_led
+            set_fpga_led(self.state['device'], 3, ch3_led)
+            
+        if self.state['led4_on'] != ch4_led:
+            self.state['led4_on'] = ch4_led
+            set_fpga_led(self.state['device'], 4, ch4_led)
+            
+        ch3_dc = self.cb_dc3.isChecked()
+        ch4_dc = self.cb_dc4.isChecked()
+        if self.state['dc_couple_3'] != ch3_dc:
+            self.state['dc_couple_3'] = ch3_dc
+            set_fpga_coupling(self.state['device'], 3, ch3_dc)
+            
+        if self.state['dc_couple_4'] != ch4_dc:
+            self.state['dc_couple_4'] = ch4_dc
+            set_fpga_coupling(self.state['device'], 4, ch4_dc)
+
+    def update_plot_visibility(self):
+        self.line_81_L.setVisible(self.cb_vis_81_L.isChecked())
+        self.line_81_U.setVisible(self.cb_vis_81_U.isChecked())
+        self.line_82.setVisible(self.cb_vis_82.isChecked())
+        self.sync_leds_with_channels()
+
+    def update_dac_preview(self, val):
+        self.state['current_dac_wave'] = generate_12bit_sine_wave(self.dac_buffer_size, val)
+        self.line_dac.setData(self.x_dac, self.state['current_dac_wave'])
+
+    def on_send_dac_clicked(self):
+        with self.state['lock']:
+            currently_recovering = self.state['recovering']
+        if currently_recovering or self.state['ep_dac'] is None:
+            return
+        try:
+            wave_bytes = self.state['current_dac_wave'].tobytes()
+            tx_buf = System.Array[System.Byte](wave_bytes)
+            self.state['ep_dac'].TimeOut = 1000
+            
+            success, tx_buf, bytes_sent = self.state['ep_dac'].XferData(tx_buf, len(wave_bytes))
+            
+            if success:
+                self.status_lbl.setText(f"DAC Send: OK ({bytes_sent}B)")
+                self.status_lbl.setStyleSheet("color: blue; font-weight: bold;")
+                print(f"[DAC] Successfully sent {bytes_sent} bytes to EP 0x03.")
+            else:
+                self.status_lbl.setText("DAC Send: TIMEOUT (FPGA Stall)")
+                self.status_lbl.setStyleSheet("color: orange; font-weight: bold;")
+                print("[DAC ERROR] Transfer timed out. FPGA not asserting SLRD_N.")
+                self.state['ep_dac'].Reset() 
+                
+        except Exception as e:
+            print(f"[HARDWARE EXCEPTION] Connection lost during DAC send: {e}")
+            self.trigger_recovery()
+
+    def perform_usb_read(self):
+        with self.state['lock']:
+            currently_recovering = self.state['recovering']
+        if currently_recovering:
+            return
+
+        if self.state['rx_buf'] is None:
+            return
+
+        active_labels = []
+        if self.cb_read_81.isChecked(): active_labels.append("0x81")
+        if self.cb_read_82.isChecked(): active_labels.append("0x82")
+        
+        status_msg = []
+        for ep_label in self.state['ep_labels']:
+            if ep_label not in active_labels:
+                continue
+            
+            ep = self.state['ep_dict'].get(ep_label)
+            if not ep:
+                continue
+
+            all_raw_data = []
+            total_bytes_read = 0
+            rx_buf = self.state['rx_buf']
+
+            try:
+                for _ in range(self.state['num_chunks']):
+                    success, rx_buf_out, bytes_read = ep.XferData(rx_buf, self.state['chunk_size'])
+                    if success and bytes_read > 0:
+                        chunk_arr = np.fromiter(rx_buf_out, dtype=np.uint8, count=bytes_read)
+                        all_raw_data.append(chunk_arr)
+                        total_bytes_read += bytes_read
+                        if bytes_read < self.state['chunk_size']:
+                            break
+                    else:
+                        break 
+            except Exception:
+                self.trigger_recovery()
+                return
+            
+            if total_bytes_read > 0:
+                raw_data_8 = np.concatenate(all_raw_data)
+                
+                if total_bytes_read < self.bytes_to_read_total:
+                    raw_data_8 = np.pad(raw_data_8, (0, self.bytes_to_read_total - total_bytes_read), constant_values=0)
+                    
+                raw_data_8 = raw_data_8[:self.bytes_to_read_total]
+                
+                if ep_label == '0x81':
+                    raw_float = raw_data_8.astype(float)
+                    
+                    valid_bytes = total_bytes_read
+                    if valid_bytes < self.bytes_to_read_total:
+                        raw_float[valid_bytes:] = np.nan
+                    
+                    self.line_81_L.setData(self.x_adc, raw_float[0::2])
+                    self.line_81_U.setData(self.x_adc, raw_float[1::2])
+                        
+                elif ep_label == '0x82':
+                    data_16bit = raw_data_8.view(np.uint16).astype(float)
+                    
+                    valid_words = total_bytes_read // 2
+                    if valid_words < self.samples_per_adc:
+                        data_16bit[valid_words:] = np.nan
+                    
+                    self.line_82.setData(self.x_adc, data_16bit)
+                    
+                status_msg.append(f"{ep_label}: {total_bytes_read}B")
+            else:
+                status_msg.append(f"{ep_label}: Timeout")
+
+        with self.state['lock']:
+            currently_recovering = self.state['recovering']
+        if status_msg and not currently_recovering:
+            msg = " | ".join(status_msg)
+            self.status_lbl.setText(msg)
+            if "Timeout" in msg:
+                self.status_lbl.setStyleSheet("color: red; font-weight: bold;")
+            else:
+                self.status_lbl.setStyleSheet("color: green; font-weight: bold;")
+
+    def on_single_read_clicked(self):
+        if not self.state['continuous_mode']:
+            self.perform_usb_read()
+
+    def on_restart_hw_clicked(self):
+        with self.state['lock']:
+            if self.state['device'] is not None:
+                reboot_fx3_to_bootloader(self.state['device'])
+        self.trigger_recovery()
+
+    def on_cont_clicked(self):
+        with self.state['lock']:
+            currently_recovering = self.state['recovering']
+        if currently_recovering:
+            return
+        
+        self.state['continuous_mode'] = not self.state['continuous_mode']
+        if self.state['continuous_mode']:
+            self.btn_cont_read.setText('Stop Continuous')
+            self.btn_cont_read.setStyleSheet("background-color: salmon; color: black;")
+        else:
+            self.btn_cont_read.setText('Continuous Read')
+            self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
+
+    def trigger_recovery(self):
+        with self.state['lock']:
+            if self.state['recovering']:
+                return
+            self.state['recovering'] = True
+            self.state['recovery_msg'] = "HARDWARE DISCONNECTED. Searching..."
+
+        self.state['continuous_mode'] = False
+        self.btn_cont_read.setText('Continuous Read')
+        self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
+        
+        self.status_lbl.setText("HARDWARE DISCONNECTED. Searching...")
+        self.status_lbl.setStyleSheet("color: red; font-weight: bold;")
+        
+        threading.Thread(target=self.recovery_worker, daemon=True).start()
+
+    def recovery_worker(self):
+        while True:
+            with self.state['lock']:
+                still_recovering = self.state['recovering']
+            if not still_recovering:
+                return
+
+            app_dev  = get_usb_device(APPLICATION_PID)
+            boot_dev = get_usb_device(BOOTLOADER_PID)
+
+            if app_dev:
+                with self.state['lock']:
+                    self.state['recovery_msg'] = "FX3 Detected. Configuring FPGA..."
+
+                if configure_fpga(app_dev, FPGA_BIN_PATH):
+                    with self.state['lock']:
+                        self.state['new_device'] = app_dev
+                        self.state['recovering'] = False
+                    return
+                else:
+                    reboot_fx3_to_bootloader(app_dev)
+
+            elif boot_dev:
+                with self.state['lock']:
+                    self.state['recovery_msg'] = "Bootloader Detected. Flashing FX3..."
+                flash_fx3_ram(boot_dev, FX3_IMG_PATH)
+                time.sleep(1.5)
+
+            else:
+                with self.state['lock']:
+                    self.state['recovery_msg'] = "HARDWARE DISCONNECTED. Searching..."
+
+            time.sleep(1)
+
+    def background_task_tick(self):
+        with self.state['lock']:
+            currently_recovering = self.state['recovering']
+            recovery_msg         = self.state['recovery_msg']
+            new_device           = self.state['new_device']
+
+        if currently_recovering:
+            if self.status_lbl.text() != recovery_msg:
+                self.status_lbl.setText(recovery_msg)
+                color = "red" if "Searching" in recovery_msg else "orange"
+                self.status_lbl.setStyleSheet(f"color: {color}; font-weight: bold;")
+            return
+
+        if new_device is not None:
+            with self.state['lock']:
+                self.state['new_device'] = None
+            self.state['device'] = new_device
+            self.bind_endpoints()
+            
+            self.sync_leds_with_channels()
+            self.sync_coupling_state()
+            self.sync_ch34_state()
+
+            self.status_lbl.setText("System Ready")
+            self.status_lbl.setStyleSheet("color: green; font-weight: bold;")
+
+        if self.state['continuous_mode']: 
+            self.perform_usb_read()
+
+
+# ==============================================================================
+# INITIAL STARTUP SCRIPT
+# ==============================================================================
+def block_until_hardware_ready():
+    print("--- FX3 & FPGA DAQ Testing Suite ---")
+    print("Waiting for Hardware connection...")
+    
+    # We can't block indefinitely because the GUI needs to load, 
+    # but the existing script blocks until ready before showing the GUI.
+    # To prevent GUI freezing if no hardware is connected, we will just 
+    # try for a moment or return None, then rely on background recovery.
+    
+    # However, keeping the original logic:
+    app_dev  = get_usb_device(APPLICATION_PID)
+    boot_dev = get_usb_device(BOOTLOADER_PID)
+
+    if app_dev:
+        print(f"Detected FX3 App Mode. Configuring FPGA...")
+        if configure_fpga(app_dev, FPGA_BIN_PATH):
+            print("Hardware successfully initialized!")
+            return app_dev
+        else:
+            print("FPGA Configuration failed. Rebooting to Bootloader...")
+            reboot_fx3_to_bootloader(app_dev)
+    elif boot_dev:
+        print("Detected FX3 Bootloader. Flashing Firmware...")
+        if flash_fx3_ram(boot_dev, FX3_IMG_PATH):
+            print("Flash successful. Waiting for re-enumeration...")
+            time.sleep(1.5)
+        else:
+            print("Flash failed. Retrying...")
+    
+    return None
 
 def main():
+    app = QtWidgets.QApplication(sys.argv)
+    
+    # Do an initial check, but don't block infinitely, so the GUI can show up.
     device = block_until_hardware_ready()
-    # 4096 words requested!
-    interactive_hybrid_read(device, samples_per_adc=4096) 
+    
+    gui = DaqGui(device, samples_per_adc=4096)
+    
+    # If device was None, immediately trigger the async recovery
+    if device is None:
+        gui.trigger_recovery()
+        
+    gui.show()
+    sys.exit(app.exec())
 
 if __name__ == "__main__":
     main()
