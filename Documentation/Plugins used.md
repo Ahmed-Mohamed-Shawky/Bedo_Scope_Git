@@ -15,4 +15,7 @@
 ![[BEDO-Scope-Schematic.svg]]
 ``` 
 
-
+**Directory Junction Command example**
+``` DOS
+mklink /J "C:\Users\Name\Documents\ObsidianVault\Bedo_Scope" "C:\Shawky_Projects\Bedo_Scope_Git"
+```

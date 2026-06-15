@@ -5,7 +5,7 @@ For more details about [[FX3 System-Level Application]]
 > ([[FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf#page=1&selection=287,20,288,69&color=yellow|p.1]])
 > FX3 can configure the Xilinx FPGA in two modes: Slave Parallel (SelectMAP) and Slave Serial.
 > we are using Slave Serial Mode
-## Xilinx Slave Serial Configuration Interface
+## Xilinx Slave Serial Configuration Interface [Pin Mapping](CY-FX3_to_FPGA_Pin_Mapping)
 ![[FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en.pdf#page=2&rect=81,163,568,365&color=yellow|FPGA -Configuration-over-usb-using-usb-fx3-applicationnotes-en, p.2]]
 
 # Note
