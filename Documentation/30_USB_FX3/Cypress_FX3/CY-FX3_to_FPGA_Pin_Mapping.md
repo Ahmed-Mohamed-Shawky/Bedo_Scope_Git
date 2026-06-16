@@ -1,4 +1,4 @@
-## *FPGA Configuration Pin Mapping
+GPI## *FPGA Configuration Pin Mapping
 
 | CY-FX3 Pin Num | CY-FX3 Pin Name | GPIO Num   | FPGA Pin Name | FPGA Pin Num | Schematic Track Name |
 | :------------- | :-------------- | :--------- | :------------ | :----------- | :------------------- |

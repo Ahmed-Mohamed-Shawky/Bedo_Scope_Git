@@ -70,10 +70,11 @@ flowchart TD
 
 ### 1. Analog Frontend (AFE)
 The AFE is responsible for signal conditioning and digitization.
-- **[[11_ADC_Subsystem|ADC (AD9288)]]**: Digitizes the conditioned signal. Receives an 80 MHz clock from the FPGA and sends parallel data back.
-- **[[13_Digital_Amplifier|PGA (LMH6518)]]**: Provides variable gain scaling. Controlled via SPI from the FPGA.
-- **[[14_Offset_DAC|Scope Offset (MCP4728)]]**: A 4-Channel I2C DAC controlled by the FPGA that shifts the DC baseline of the PGA.
-- **[[12_DAC_AWG_Subsystem|AWG DAC (DAC908)]]**: High-speed parallel DAC driven by the FPGA to generate arbitrary waveforms. Offset is controlled by an MCP4725 I2C DAC.
+- **`11_ADC_Subsystem.md`**: Dual AD9288 8-bit Analog-to-Digital Converters (4 channels total).
+- **`12_DAC_AWG_Subsystem.md`**: DAC908E_2K5 8-bit Digital-to-Analog Converter for the Arbitrary Waveform Generator (AWG) channel.
+- **`13_Digital_Amplifier.md`**: Quad LMH6518 Variable Gain Amplifiers (SPI controlled) for the analog input front end.
+- **`14_Offset_DAC.md`**: MCP4728 (4-channel, I2C) and MCP4725 (1-channel, I2C) for precise DC offset adjustments.
+- **`15_Sync_Interface.md`**: FIN1019MTCX LVDS transceiver handling external BNC clock sync (In/Out).
 
 ### 2. Digital Core (FPGA)
 The **[[20_FPGA_Architecture|FPGA]]** acts as the central brain for hardware timing and high-speed data routing. 
