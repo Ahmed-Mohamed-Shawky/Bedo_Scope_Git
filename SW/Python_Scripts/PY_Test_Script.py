@@ -2,6 +2,7 @@ import sys
 import os
 import time
 import threading
+import collections
 import numpy as np
 
 import pyqtgraph as pg
@@ -49,7 +50,7 @@ try:
     from CyUSB import (
         USBDeviceList, CyConst, CyBulkEndPoint, CyControlEndPoint,
         CyFX3Device, FX3_FWDWNLOAD_MEDIA_TYPE  
-    )
+    ) 
 except Exception as e:
     print(f"Failed to load CyUSB namespace: {e}")
     sys.exit(1)
@@ -146,10 +147,11 @@ def configure_fpga(device, bin_path):
         return False
 
 
-def generate_12bit_sine_wave(num_samples=4096, cycles=1):
+def generate_16bit_awg_wave(num_samples=4096, cycles=1):
     t = np.linspace(0, 2 * np.pi * cycles, num_samples, endpoint=False)
-    sine_wave = 2047.5 * np.sin(t) + 2047.5
-    return sine_wave.astype(np.uint16)
+    sine_wave = (127.5 * np.sin(t) + 127.5).astype(np.uint16)
+    cosine_wave = (127.5 * np.cos(t) + 127.5).astype(np.uint16)
+    return (cosine_wave << 8) | sine_wave
 
 # ==============================================================================
 # Vendor Control Commands
@@ -217,8 +219,17 @@ class DaqGui(QtWidgets.QMainWindow):
             'recovering': False,
             'recovery_msg': "",
             'new_device': None,
-            'current_dac_wave': generate_12bit_sine_wave(self.dac_buffer_size, cycles=1),
+            'current_dac_wave': generate_16bit_awg_wave(self.dac_buffer_size, cycles=1),
             'lock': threading.Lock(),
+            'worker_active': False,
+            'stop_worker_event': threading.Event(),
+            'last_status_msg': "",
+            'data_history': {
+                '81_L': collections.deque(maxlen=10),
+                '81_U': collections.deque(maxlen=10),
+                '82_L': collections.deque(maxlen=10),
+                '82_U': collections.deque(maxlen=10)
+            },
             'led1_on': False,
             'led2_on': False,
             'led3_on': False,
@@ -272,15 +283,19 @@ class DaqGui(QtWidgets.QMainWindow):
         self.cb_vis_81_L.setChecked(True)
         self.cb_vis_81_U = QtWidgets.QCheckBox("0x81_U (Ch 2)")
         self.cb_vis_81_U.setChecked(True)
-        self.cb_vis_82 = QtWidgets.QCheckBox("0x82 (16-bit Loopback)")
-        self.cb_vis_82.setChecked(True)
+        self.cb_vis_82_L = QtWidgets.QCheckBox("0x82_L (Ch 3)")
+        self.cb_vis_82_L.setChecked(True)
+        self.cb_vis_82_U = QtWidgets.QCheckBox("0x82_U (Ch 4)")
+        self.cb_vis_82_U.setChecked(True)
         control_panel.addWidget(self.cb_vis_81_L)
         control_panel.addWidget(self.cb_vis_81_U)
-        control_panel.addWidget(self.cb_vis_82)
+        control_panel.addWidget(self.cb_vis_82_L)
+        control_panel.addWidget(self.cb_vis_82_U)
         
         self.cb_vis_81_L.stateChanged.connect(self.update_plot_visibility)
         self.cb_vis_81_U.stateChanged.connect(self.update_plot_visibility)
-        self.cb_vis_82.stateChanged.connect(self.update_plot_visibility)
+        self.cb_vis_82_L.stateChanged.connect(self.update_plot_visibility)
+        self.cb_vis_82_U.stateChanged.connect(self.update_plot_visibility)
 
         control_panel.addSpacing(10)
         
@@ -299,14 +314,18 @@ class DaqGui(QtWidgets.QMainWindow):
         
         control_panel.addSpacing(10)
         
-        # Hardware Toggles
-        control_panel.addWidget(QtWidgets.QLabel("<b>LEDs 3 & 4</b>"))
-        self.cb_led3 = QtWidgets.QCheckBox("Ch 3")
-        self.cb_led4 = QtWidgets.QCheckBox("Ch 4")
-        control_panel.addWidget(self.cb_led3)
-        control_panel.addWidget(self.cb_led4)
-        self.cb_led3.stateChanged.connect(self.sync_ch34_state)
-        self.cb_led4.stateChanged.connect(self.sync_ch34_state)
+        # Frame History Viewer
+        control_panel.addWidget(QtWidgets.QLabel("<b>Frame History Viewer</b>"))
+        self.slider_history = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.slider_history.setMinimum(0)
+        self.slider_history.setMaximum(9)
+        self.slider_history.setValue(9)
+        self.slider_history.setEnabled(True)
+        self.slider_history.valueChanged.connect(self.update_history_view)
+        control_panel.addWidget(self.slider_history)
+        
+        self.lbl_history = QtWidgets.QLabel("Viewing Frame: Latest")
+        control_panel.addWidget(self.lbl_history)
         
         control_panel.addWidget(QtWidgets.QLabel("<b>DC Coupling 1 & 2</b>"))
         self.cb_dc1 = QtWidgets.QCheckBox("Ch 1 (L)")
@@ -350,23 +369,29 @@ class DaqGui(QtWidgets.QMainWindow):
         self.adc_plot = pg.PlotWidget(title="ADC Input Stream (IN Endpoints)")
         self.adc_plot.showGrid(x=True, y=True, alpha=0.6)
         self.adc_plot.setYRange(0, 256)
+        self.adc_plot.setMouseEnabled(x=True, y=False)
         self.adc_plot.addLegend(offset=(10, 10))
         
         self.line_81_L = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#1f77b4', width=2), name="EP 0x81 (Lower 8-bit)")
         self.line_81_U = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#ff7f0e', width=2), name="EP 0x81 (Upper 8-bit)")
-        self.line_82 = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#d62728', width=2), name="EP 0x82 (16-bit Loopback)")
+        self.line_82_L = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#2ca02c', width=2), name="EP 0x82 (Lower 8-bit)")
+        self.line_82_U = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#d62728', width=2), name="EP 0x82 (Upper 8-bit)")
         
         plot_layout.addWidget(self.adc_plot)
         
         # DAC Plot
         self.dac_plot = pg.PlotWidget(title="DAC Output Buffer Preview (OUT Endpoint 0x03)")
         self.dac_plot.showGrid(x=True, y=True, alpha=0.6)
-        self.dac_plot.setYRange(-100, 4200)
+        self.dac_plot.setYRange(-10, 270)
+        self.dac_plot.setMouseEnabled(x=True, y=False)
         self.dac_plot.setLabel('bottom', 'Sample Number')
-        self.dac_plot.setLabel('left', 'Amplitude (0-4095)')
+        self.dac_plot.setLabel('left', 'Amplitude (0-255)')
         self.dac_plot.addLegend(offset=(10, 10))
         
-        self.line_dac = self.dac_plot.plot(self.x_dac, self.state['current_dac_wave'], pen=pg.mkPen('#9467bd', width=2), name="DAC Waveform (12-bit)")
+        init_dac_L = self.state['current_dac_wave'] & 0x00FF
+        init_dac_U = self.state['current_dac_wave'] >> 8
+        self.line_dac_L = self.dac_plot.plot(self.x_dac, init_dac_L, pen=pg.mkPen('#9467bd', width=2), name="DAC Sine (Lower 8-bit)")
+        self.line_dac_U = self.dac_plot.plot(self.x_dac, init_dac_U, pen=pg.mkPen('#e377c2', width=2), name="DAC Cosine (Upper 8-bit)")
         
         plot_layout.addWidget(self.dac_plot)
         
@@ -409,6 +434,8 @@ class DaqGui(QtWidgets.QMainWindow):
         
         ch1_active = self.cb_vis_81_L.isChecked()
         ch2_active = self.cb_vis_81_U.isChecked()
+        ch3_active = self.cb_vis_82_L.isChecked()
+        ch4_active = self.cb_vis_82_U.isChecked()
         
         if self.state['led1_on'] != ch1_active:
             self.state['led1_on'] = ch1_active
@@ -417,6 +444,14 @@ class DaqGui(QtWidgets.QMainWindow):
         if self.state['led2_on'] != ch2_active:
             self.state['led2_on'] = ch2_active
             set_fpga_led(self.state['device'], 2, ch2_active)
+
+        if self.state['led3_on'] != ch3_active:
+            self.state['led3_on'] = ch3_active
+            set_fpga_led(self.state['device'], 3, ch3_active)
+            
+        if self.state['led4_on'] != ch4_active:
+            self.state['led4_on'] = ch4_active
+            set_fpga_led(self.state['device'], 4, ch4_active)
 
     def sync_coupling_state(self):
         if not self.state['device']: return
@@ -435,16 +470,6 @@ class DaqGui(QtWidgets.QMainWindow):
     def sync_ch34_state(self):
         if not self.state['device']: return
             
-        ch3_led = self.cb_led3.isChecked()
-        ch4_led = self.cb_led4.isChecked()
-        if self.state['led3_on'] != ch3_led:
-            self.state['led3_on'] = ch3_led
-            set_fpga_led(self.state['device'], 3, ch3_led)
-            
-        if self.state['led4_on'] != ch4_led:
-            self.state['led4_on'] = ch4_led
-            set_fpga_led(self.state['device'], 4, ch4_led)
-            
         ch3_dc = self.cb_dc3.isChecked()
         ch4_dc = self.cb_dc4.isChecked()
         if self.state['dc_couple_3'] != ch3_dc:
@@ -458,12 +483,14 @@ class DaqGui(QtWidgets.QMainWindow):
     def update_plot_visibility(self):
         self.line_81_L.setVisible(self.cb_vis_81_L.isChecked())
         self.line_81_U.setVisible(self.cb_vis_81_U.isChecked())
-        self.line_82.setVisible(self.cb_vis_82.isChecked())
+        self.line_82_L.setVisible(self.cb_vis_82_L.isChecked())
+        self.line_82_U.setVisible(self.cb_vis_82_U.isChecked())
         self.sync_leds_with_channels()
 
     def update_dac_preview(self, val):
-        self.state['current_dac_wave'] = generate_12bit_sine_wave(self.dac_buffer_size, val)
-        self.line_dac.setData(self.x_dac, self.state['current_dac_wave'])
+        self.state['current_dac_wave'] = generate_16bit_awg_wave(self.dac_buffer_size, val)
+        self.line_dac_L.setData(self.x_dac, self.state['current_dac_wave'] & 0x00FF)
+        self.line_dac_U.setData(self.x_dac, self.state['current_dac_wave'] >> 8)
 
     def on_send_dac_clicked(self):
         with self.state['lock']:
@@ -540,24 +567,19 @@ class DaqGui(QtWidgets.QMainWindow):
                     
                 raw_data_8 = raw_data_8[:self.bytes_to_read_total]
                 
-                if ep_label == '0x81':
-                    raw_float = raw_data_8.astype(float)
-                    
-                    valid_bytes = total_bytes_read
-                    if valid_bytes < self.bytes_to_read_total:
-                        raw_float[valid_bytes:] = np.nan
-                    
-                    self.line_81_L.setData(self.x_adc, raw_float[0::2])
-                    self.line_81_U.setData(self.x_adc, raw_float[1::2])
-                        
-                elif ep_label == '0x82':
-                    data_16bit = raw_data_8.view(np.uint16).astype(float)
-                    
-                    valid_words = total_bytes_read // 2
-                    if valid_words < self.samples_per_adc:
-                        data_16bit[valid_words:] = np.nan
-                    
-                    self.line_82.setData(self.x_adc, data_16bit)
+                raw_float = raw_data_8.astype(float)
+                valid_bytes = total_bytes_read
+                if valid_bytes < self.bytes_to_read_total:
+                    raw_float[valid_bytes:] = np.nan
+
+                # Thread-safe append to history queue
+                with self.state['lock']:
+                    if ep_label == '0x81':
+                        self.state['data_history']['81_L'].append(raw_float[0::2])
+                        self.state['data_history']['81_U'].append(raw_float[1::2])
+                    elif ep_label == '0x82':
+                        self.state['data_history']['82_L'].append(raw_float[0::2])
+                        self.state['data_history']['82_U'].append(raw_float[1::2])
                     
                 status_msg.append(f"{ep_label}: {total_bytes_read}B")
             else:
@@ -565,13 +587,18 @@ class DaqGui(QtWidgets.QMainWindow):
 
         with self.state['lock']:
             currently_recovering = self.state['recovering']
-        if status_msg and not currently_recovering:
-            msg = " | ".join(status_msg)
-            self.status_lbl.setText(msg)
-            if "Timeout" in msg:
-                self.status_lbl.setStyleSheet("color: red; font-weight: bold;")
+            if status_msg and not currently_recovering:
+                self.state['last_status_msg'] = " | ".join(status_msg)
+
+    def usb_worker_thread(self):
+        while not self.state['stop_worker_event'].is_set():
+            with self.state['lock']:
+                continuous_mode = self.state['continuous_mode']
+                recovering = self.state['recovering']
+            if continuous_mode and not recovering:
+                self.perform_usb_read()
             else:
-                self.status_lbl.setStyleSheet("color: green; font-weight: bold;")
+                time.sleep(0.01)
 
     def on_single_read_clicked(self):
         if not self.state['continuous_mode']:
@@ -583,6 +610,20 @@ class DaqGui(QtWidgets.QMainWindow):
                 reboot_fx3_to_bootloader(self.state['device'])
         self.trigger_recovery()
 
+    def update_history_view(self, val):
+        self.lbl_history.setText(f"Viewing Frame: {val+1}/10")
+        with self.state['lock']:
+            idx = val
+            data_81_L = self.state['data_history']['81_L'][idx] if len(self.state['data_history']['81_L']) > idx else None
+            data_81_U = self.state['data_history']['81_U'][idx] if len(self.state['data_history']['81_U']) > idx else None
+            data_82_L = self.state['data_history']['82_L'][idx] if len(self.state['data_history']['82_L']) > idx else None
+            data_82_U = self.state['data_history']['82_U'][idx] if len(self.state['data_history']['82_U']) > idx else None
+            
+        if data_81_L is not None: self.line_81_L.setData(self.x_adc, data_81_L)
+        if data_81_U is not None: self.line_81_U.setData(self.x_adc, data_81_U)
+        if data_82_L is not None: self.line_82_L.setData(self.x_adc, data_82_L)
+        if data_82_U is not None: self.line_82_U.setData(self.x_adc, data_82_U)
+
     def on_cont_clicked(self):
         with self.state['lock']:
             currently_recovering = self.state['recovering']
@@ -593,9 +634,23 @@ class DaqGui(QtWidgets.QMainWindow):
         if self.state['continuous_mode']:
             self.btn_cont_read.setText('Stop Continuous')
             self.btn_cont_read.setStyleSheet("background-color: salmon; color: black;")
+            self.slider_history.setEnabled(False)
+            self.lbl_history.setText("Viewing Frame: Latest (Live)")
+            
+            # Start worker thread if not active
+            with self.state['lock']:
+                if not self.state['worker_active']:
+                    self.state['stop_worker_event'].clear()
+                    self.state['worker_active'] = True
+                    threading.Thread(target=self.usb_worker_thread, daemon=True).start()
         else:
             self.btn_cont_read.setText('Continuous Read')
             self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
+            self.slider_history.setEnabled(True)
+            with self.state['lock']:
+                max_idx = max(0, len(self.state['data_history']['81_L']) - 1)
+            self.slider_history.setMaximum(max_idx)
+            self.slider_history.setValue(max_idx)
 
     def trigger_recovery(self):
         with self.state['lock']:
@@ -603,8 +658,10 @@ class DaqGui(QtWidgets.QMainWindow):
                 return
             self.state['recovering'] = True
             self.state['recovery_msg'] = "HARDWARE DISCONNECTED. Searching..."
+            self.state['continuous_mode'] = False
+            self.state['stop_worker_event'].set()
+            self.state['worker_active'] = False
 
-        self.state['continuous_mode'] = False
         self.btn_cont_read.setText('Continuous Read')
         self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
         
@@ -652,6 +709,13 @@ class DaqGui(QtWidgets.QMainWindow):
             currently_recovering = self.state['recovering']
             recovery_msg         = self.state['recovery_msg']
             new_device           = self.state['new_device']
+            status_msg           = self.state['last_status_msg']
+            
+            # Fetch latest data for plotting
+            data_81_L = self.state['data_history']['81_L'][-1] if self.state['data_history']['81_L'] else None
+            data_81_U = self.state['data_history']['81_U'][-1] if self.state['data_history']['81_U'] else None
+            data_82_L = self.state['data_history']['82_L'][-1] if self.state['data_history']['82_L'] else None
+            data_82_U = self.state['data_history']['82_U'][-1] if self.state['data_history']['82_U'] else None
 
         if currently_recovering:
             if self.status_lbl.text() != recovery_msg:
@@ -673,8 +737,20 @@ class DaqGui(QtWidgets.QMainWindow):
             self.status_lbl.setText("System Ready")
             self.status_lbl.setStyleSheet("color: green; font-weight: bold;")
 
-        if self.state['continuous_mode']: 
-            self.perform_usb_read()
+        # Update plots from the latest deque elements if in continuous mode
+        if self.state['continuous_mode']:
+            if data_81_L is not None: self.line_81_L.setData(self.x_adc, data_81_L)
+            if data_81_U is not None: self.line_81_U.setData(self.x_adc, data_81_U)
+            if data_82_L is not None: self.line_82_L.setData(self.x_adc, data_82_L)
+            if data_82_U is not None: self.line_82_U.setData(self.x_adc, data_82_U)
+        
+        # Update status message label
+        if status_msg and self.status_lbl.text() != status_msg:
+            self.status_lbl.setText(status_msg)
+            if "Timeout" in status_msg:
+                self.status_lbl.setStyleSheet("color: red; font-weight: bold;")
+            else:
+                self.status_lbl.setStyleSheet("color: green; font-weight: bold;")
 
 
 # ==============================================================================
