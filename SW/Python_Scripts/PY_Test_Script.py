@@ -82,6 +82,12 @@ def reboot_fx3_to_bootloader(device):
         ctrl_ep.XferData(tx_ctrl_buf, 0)
     except Exception:
         pass 
+        
+    try:
+        device.Dispose()
+    except Exception:
+        pass
+        
     time.sleep(1.5)
 
 
@@ -212,8 +218,8 @@ class DaqGui(QtWidgets.QMainWindow):
             'ep_dict': {},
             'ep_dac': None,
             'ep_labels': [],
-            'chunk_size': 64,
-            'num_chunks': 32,
+            'chunk_size': 1024,
+            'num_chunks': 4,
             'rx_buf': None,
             'continuous_mode': False,
             'recovering': False,
@@ -597,6 +603,7 @@ class DaqGui(QtWidgets.QMainWindow):
                 recovering = self.state['recovering']
             if continuous_mode and not recovering:
                 self.perform_usb_read()
+                time.sleep(0.005) # Yield GIL to prevent GUI freezing
             else:
                 time.sleep(0.01)
 
@@ -661,6 +668,11 @@ class DaqGui(QtWidgets.QMainWindow):
             self.state['continuous_mode'] = False
             self.state['stop_worker_event'].set()
             self.state['worker_active'] = False
+            
+            if self.state.get('device') is not None:
+                try: self.state['device'].Dispose()
+                except: pass
+                self.state['device'] = None
 
         self.btn_cont_read.setText('Continuous Read')
         self.btn_cont_read.setStyleSheet("background-color: lightgreen; color: black;")
