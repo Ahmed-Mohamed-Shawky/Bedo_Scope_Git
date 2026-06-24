@@ -205,8 +205,9 @@ module fx3_fifo_controller (
                     end
 
                     // Budget exhausted — force switch to next endpoint
-                    // NO PKTEND here! 512 words is exactly one full buffer!
-                    if (write_budget == 11'd511) begin
+                    // Using 2048 words to allow massive continuous bursts.
+                    // The Watermark Flag will safely abort the burst before the FX3 buffer overflows.
+                    if (write_budget == 11'd2047) begin
                         state <= ST_SWITCH;
                     end else if (faddr == 2'b00) begin
                         if (!flag_ready_sync) begin

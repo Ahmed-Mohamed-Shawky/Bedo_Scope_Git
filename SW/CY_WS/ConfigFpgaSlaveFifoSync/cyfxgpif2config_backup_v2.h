@@ -1,6 +1,6 @@
 /*
  * Project Name: GPIFII_Designer_sync_SlaveFIFO_v2.cyfx
- * Time : 05/21/2026 10:31:02
+ * Time : 05/20/2026 16:56:16
  * Device Type: FX3
  * Project Type: GPIF2
  *

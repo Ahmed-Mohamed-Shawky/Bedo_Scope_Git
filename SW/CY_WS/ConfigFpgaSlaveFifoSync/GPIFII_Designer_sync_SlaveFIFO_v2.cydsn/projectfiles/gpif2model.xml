@@ -47,13 +47,6 @@
       <GPIOPinNumber>GPIO_21</GPIOPinNumber>
       <IntialValue>Low</IntialValue>
       <Polarity>ActiveLow</Polarity>
-      <Flags>Current_Thread_DMA_Ready</Flags>
-    </Signal>
-    <Signal ElementId="FLAG1" SignalType="Flags" SpecialFunction="None">
-      <DisplayName>FLAGB</DisplayName>
-      <GPIOPinNumber>GPIO_22</GPIOPinNumber>
-      <IntialValue>Low</IntialValue>
-      <Polarity>ActiveLow</Polarity>
       <Flags>Current_Thread_DMA_WaterMark</Flags>
     </Signal>
   </Signals>

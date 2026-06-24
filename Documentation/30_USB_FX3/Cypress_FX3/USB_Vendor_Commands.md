@@ -38,6 +38,15 @@ Drives the analog front-end relays/switches to set the coupling mode of the inpu
 | **CH 3** | `Ch3_Coupling_pin` | `37` | J3 |
 | **CH 4** | `Ch4_Coupling_pin` | `34` | J4 |
 
+### Endpoint Enable Control
+Drives the Enable pins for the analog to digital converters and arbitrary waveform generator. These are **Active-Low** pins.
+
+| Endpoint Target | Macro Name | FX3 GPIO | Active-Low Logic |
+| :--- | :--- | :---: | :--- |
+| **ADC 1** (EP 0x81) | `ADC1_EN_PIN` | `22` | `0V` = Enabled |
+| **ADC 2** (EP 0x82) | `ADC2_EN_PIN` | `23` | `0V` = Enabled |
+| **AWG** (EP 0x03) | `AWG_EN_PIN` | `25` | `0V` = Enabled |
+
 ---
 
 ## 🛠️ USB Vendor Commands (Setup Packets)
@@ -75,5 +84,31 @@ Used to toggle the indicator LEDs for active channels.
 # Turn ON Channel 2 LED
 ctrl_ep.ReqCode = 0xA5
 ctrl_ep.Index   = 2
+ctrl_ep.Value   = 1
+```
+
+---
+
+### Command 3: Endpoint Enable Control
+Used to enable or disable the data flow for the ADCs and the AWG.
+
+* **Command Macro:** `VND_CMD_Endpoint_Enable`
+* **`bRequest` Value:** `0xA6`
+
+**Target Endpoint (`wIndex`):**
+* `0`: ADC1 (Endpoint 0x81)
+* `1`: ADC2 (Endpoint 0x82)
+* `2`: AWG/DAC (Endpoint 0x03)
+
+**State Definitions (`wValue`):**
+These pins are hardware **Active-Low**, meaning the physical pin is pulled LOW to enable the device. The FX3 firmware handles this logic inversion so the Python script can use intuitive boolean values.
+* `0` (Disable): Instructs FX3 to disable the endpoint (Drives GPIO to **3.3V**).
+* `1` (Enable): Instructs FX3 to enable the endpoint (Drives GPIO to **0V**).
+
+**Implementation Example (Python/PyUSB):**
+```python
+# Enable ADC 1
+ctrl_ep.ReqCode = 0xA6
+ctrl_ep.Index   = 0
 ctrl_ep.Value   = 1
 ```

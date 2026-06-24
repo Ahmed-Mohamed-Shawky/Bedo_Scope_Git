@@ -24,7 +24,7 @@ else
 fi
 export LD_LIBRARY_PATH
 
-HD_PWD='C:/Shawky_Projects/Bedo_Scope_Git/Vivado_2022.1_WS/BEDO_Scope_FPGA/BEDO_Scope_FPGA.runs/synth_1'
+HD_PWD='C:/Shawky_Projects/Bedo_Scope_Git/SW/Vivado_2022.1_WS/BEDO_Scope_FPGA/BEDO_Scope_FPGA.runs/synth_1'
 cd "$HD_PWD"
 
 HD_LOG=runme.log

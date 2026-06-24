@@ -1,4 +1,4 @@
-can# 20. FPGA Architecture (Prototype 2)
+# 20. FPGA Architecture (Prototype 2)
 
 The FPGA acts as the central data router and hardware controller for the BEDO-Scope. It bridges the high-speed data converters (ADCs and DAC) to the USB interface (Cypress FX3) while also managing the slow-speed communication interfaces (SPI, I2C) for the Analog Front End (AFE).
 
@@ -16,7 +16,7 @@ For Prototype 2, the FPGA communicates with the Cypress FX3 over a 16-bit Slave 
 ```mermaid
 graph TD
     %% External Interfaces
-    subgraph Cypress FX3
+    subgraph FX3 ["Cypress FX3"]
         EP81[EP 0x81 IN]
         EP82[EP 0x82 IN]
         EP03[EP 0x03 OUT]
@@ -24,20 +24,20 @@ graph TD
         CTRL[Enable Pins: AWG, ADC1, ADC2]
     end
 
-    subgraph ADCs & DAC
+    subgraph ADCS_DAC ["ADCs & DAC"]
         ADC1[ADC 1: Ch1 & Ch2]
         ADC2[ADC 2: Ch3 & Ch4]
         AWG_DAC[AWG DAC: DAC908]
     end
 
-    subgraph AFE Control & Sync
+    subgraph AFE_CTRL ["AFE Control & Sync"]
         PGA_SPI[PGA: LMH6518]
         OFFSET_I2C[Offset DACs: MCP4728 & MCP4725]
         SYNC_IO[External Sync I/O]
     end
 
     %% FPGA Modules
-    subgraph FPGA Architecture
+    subgraph FPGA_ARCH ["FPGA Architecture"]
         FSM[Bridge FSM Module]
         
         FIFO1[FIFO 1]
@@ -87,8 +87,8 @@ graph TD
 
     classDef external fill:#2d2d2d,stroke:#555,stroke-width:2px;
     classDef internal fill:#1a4d2e,stroke:#4caf50,stroke-width:2px;
-    class Cypress FX3,ADCs & DAC,AFE Control & Sync external;
-    class FPGA Architecture internal;
+    class FX3,ADCS_DAC,AFE_CTRL external;
+    class FPGA_ARCH internal;
 ```
 
 ## 3. Core Modules

@@ -175,8 +175,10 @@ def set_fpga_led(device, channel, turn_on):
         ctrl_ep.Index     = channel          
         
         tx_ctrl_buf = System.Array[System.Byte](0)
-        success, _, _ = ctrl_ep.XferData(tx_ctrl_buf, 0)
-        return success
+        ret = ctrl_ep.XferData(tx_ctrl_buf, 0)
+        if isinstance(ret, tuple):
+            return ret[0]
+        return ret
     except Exception as e:
         print(f"LED Control Failed: {e}")
         return False
@@ -194,8 +196,10 @@ def set_fpga_coupling(device, channel, is_dc):
         ctrl_ep.Index     = channel          
         
         tx_ctrl_buf = System.Array[System.Byte](0)
-        success, _, _ = ctrl_ep.XferData(tx_ctrl_buf, 0)
-        return success
+        ret = ctrl_ep.XferData(tx_ctrl_buf, 0)
+        if isinstance(ret, tuple):
+            return ret[0]
+        return ret
     except Exception as e:
         print(f"Coupling Control Failed: {e}")
         return False
@@ -273,13 +277,20 @@ class DaqGui(QtWidgets.QMainWindow):
         control_panel.addWidget(self.status_lbl)
         
         # Read EPs Checkboxes
-        control_panel.addWidget(QtWidgets.QLabel("<b>Read EPs</b>"))
-        self.cb_read_81 = QtWidgets.QCheckBox("0x81")
+        control_panel.addWidget(QtWidgets.QLabel("<b>Active Endpoints</b>"))
+        self.cb_read_81 = QtWidgets.QCheckBox("0x81 (ADC 1)")
         self.cb_read_81.setChecked(True)
-        self.cb_read_82 = QtWidgets.QCheckBox("0x82")
-        self.cb_read_82.setChecked(True)
+        self.cb_read_82 = QtWidgets.QCheckBox("0x82 (ADC 2)")
+        self.cb_read_82.setChecked(False)
+        self.cb_write_03 = QtWidgets.QCheckBox("0x03 (DAC)")
+        self.cb_write_03.setChecked(False)
         control_panel.addWidget(self.cb_read_81)
         control_panel.addWidget(self.cb_read_82)
+        control_panel.addWidget(self.cb_write_03)
+        
+        self.cb_read_81.stateChanged.connect(self.update_active_endpoints)
+        self.cb_read_82.stateChanged.connect(self.update_active_endpoints)
+        self.cb_write_03.stateChanged.connect(self.update_active_endpoints)
         
         control_panel.addSpacing(10)
         
@@ -288,11 +299,11 @@ class DaqGui(QtWidgets.QMainWindow):
         self.cb_vis_81_L = QtWidgets.QCheckBox("0x81_L (Ch 1)")
         self.cb_vis_81_L.setChecked(True)
         self.cb_vis_81_U = QtWidgets.QCheckBox("0x81_U (Ch 2)")
-        self.cb_vis_81_U.setChecked(True)
+        self.cb_vis_81_U.setChecked(False)
         self.cb_vis_82_L = QtWidgets.QCheckBox("0x82_L (Ch 3)")
-        self.cb_vis_82_L.setChecked(True)
+        self.cb_vis_82_L.setChecked(False)
         self.cb_vis_82_U = QtWidgets.QCheckBox("0x82_U (Ch 4)")
-        self.cb_vis_82_U.setChecked(True)
+        self.cb_vis_82_U.setChecked(False)
         control_panel.addWidget(self.cb_vis_81_L)
         control_panel.addWidget(self.cb_vis_81_U)
         control_panel.addWidget(self.cb_vis_82_L)
@@ -351,19 +362,25 @@ class DaqGui(QtWidgets.QMainWindow):
         
         control_panel.addSpacing(10)
         
-        # DAC Controls
-        control_panel.addWidget(QtWidgets.QLabel("<b>DAC Frequency Cycles</b>"))
+        # DAC Controls Container
+        self.dac_controls = QtWidgets.QWidget()
+        dac_layout = QtWidgets.QVBoxLayout(self.dac_controls)
+        dac_layout.setContentsMargins(0, 0, 0, 0)
+        
+        dac_layout.addWidget(QtWidgets.QLabel("<b>DAC Frequency Cycles</b>"))
         self.slider_freq = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.slider_freq.setMinimum(1)
         self.slider_freq.setMaximum(50)
         self.slider_freq.setValue(1)
         self.slider_freq.valueChanged.connect(self.update_dac_preview)
-        control_panel.addWidget(self.slider_freq)
+        dac_layout.addWidget(self.slider_freq)
         
         self.btn_send_dac = QtWidgets.QPushButton("Send One-Shot DAC")
         self.btn_send_dac.setStyleSheet("background-color: lightblue; color: black;")
         self.btn_send_dac.clicked.connect(self.on_send_dac_clicked)
-        control_panel.addWidget(self.btn_send_dac)
+        dac_layout.addWidget(self.btn_send_dac)
+        
+        control_panel.addWidget(self.dac_controls)
 
         main_layout.addLayout(control_panel, stretch=1)
         
@@ -404,6 +421,45 @@ class DaqGui(QtWidgets.QMainWindow):
         main_layout.addLayout(plot_layout, stretch=4)
         
         self.update_plot_visibility()
+        
+        # Send initial endpoints state
+        self.update_active_endpoints()
+
+    def update_active_endpoints(self):
+        adc1_en = self.cb_read_81.isChecked()
+        adc2_en = self.cb_read_82.isChecked()
+        awg_en = self.cb_write_03.isChecked()
+        
+        # Update UI visibility for DAC
+        self.dac_controls.setVisible(awg_en)
+        self.dac_plot.setVisible(awg_en)
+        
+        # Send Vendor command to FX3 to physically toggle enables
+        # Bit 0: ADC 1, Bit 1: ADC 2, Bit 2: AWG
+        val = 0
+        if adc1_en: val |= (1 << 0)
+        if adc2_en: val |= (1 << 1)
+        if awg_en: val |= (1 << 2)
+        self.control_endpoint_state(val)
+        
+    def control_endpoint_state(self, value):
+        device = self.state.get('device')
+        if device is None:
+            return
+        try:
+            ctrl_ep = device.ControlEndPt
+            ctrl_ep.Target    = CyConst.TGT_DEVICE
+            ctrl_ep.ReqType   = CyConst.REQ_VENDOR
+            ctrl_ep.Direction = CyConst.DIR_TO_DEVICE
+            
+            ctrl_ep.ReqCode   = 0xA6
+            ctrl_ep.Value     = value
+            ctrl_ep.Index     = 0
+            
+            tx_ctrl_buf = System.Array[System.Byte](0)
+            ctrl_ep.XferData(tx_ctrl_buf, 0)
+        except Exception as e:
+            print(f"Endpoint Control Failed: {e}")
 
     def bind_endpoints(self):
         self.state['ep_dict'].clear()
@@ -745,6 +801,7 @@ class DaqGui(QtWidgets.QMainWindow):
             self.sync_leds_with_channels()
             self.sync_coupling_state()
             self.sync_ch34_state()
+            self.update_active_endpoints()
 
             self.status_lbl.setText("System Ready")
             self.status_lbl.setStyleSheet("color: green; font-weight: bold;")

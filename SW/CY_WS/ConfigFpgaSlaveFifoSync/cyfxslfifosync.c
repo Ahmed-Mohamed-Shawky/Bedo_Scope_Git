@@ -693,7 +693,7 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
 			}
 
 			if (Selected_Chx_led != 0) {
-				// If wValue is 1, set pin HIGH. Else, set LOW.
+				// Active High: If wValue is Led_On (1), set pin HIGH (CyTrue). Else, set LOW (CyFalse).
 				CyU3PGpioSimpleSetValue(Selected_Chx_led, (wValue == Led_On) ? CyTrue : CyFalse);
 
 				// Tell the PC we successfully handled the command!
@@ -731,7 +731,7 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
 			}
 
 			if (Selected_Chx_Coupling_Pin != 0) {
-				// If wValue is 1, set pin HIGH. Else, set LOW.
+				// Active High: If wValue is DC_Coupling (1), set pin HIGH (CyTrue). Else, set LOW (CyFalse).
 				CyU3PGpioSimpleSetValue(Selected_Chx_Coupling_Pin, (wValue == DC_Coupling) ? CyTrue : CyFalse);
 
 				// Tell the PC we successfully handled the command!
@@ -742,6 +742,24 @@ CyBool_t CyFxSlFifoApplnUSBSetupCB (uint32_t setupdat0, uint32_t setupdat1) {
 				isHandled = CyFalse;
 			}
 		}
+
+		// ---------------------------------------------------------
+		// NEW: ENDPOINT ENABLE COMMAND (0xA6)
+    	// ---------------------------------------------------------
+		if (bRequest == VND_CMD_ENDPOINT_ENABLE) {
+			CyU3PDebugPrint(4, "\r\tEndpoint Enable Cmd, Mask=%d\r\n", wValue);
+			
+			// Bit 0 -> ADC1 (Active Low: 1=Enable(CyFalse), 0=Disable(CyTrue))
+			CyU3PGpioSimpleSetValue(ADC1_EN_PIN, (wValue & (1 << 0)) ? CyFalse : CyTrue);
+			// Bit 1 -> ADC2
+			CyU3PGpioSimpleSetValue(ADC2_EN_PIN, (wValue & (1 << 1)) ? CyFalse : CyTrue);
+			// Bit 2 -> AWG
+			CyU3PGpioSimpleSetValue(AWG_EN_PIN,  (wValue & (1 << 2)) ? CyFalse : CyTrue);
+
+			CyU3PUsbAckSetup ();
+			isHandled = CyTrue;
+		}
+
 /* ------------------------------------------------------------------------------*/
     	if (bRequest == VND_CMD_SLAVESER_CFGLOAD) {
     		// Convert to Slave Serial Command
@@ -866,10 +884,10 @@ void CyFxSlFifoApplnInit (void) {
 
 /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
     // CONFIGURE ALL 4 SOCKETS TO THE GPIF ---
-    CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 1, CyFalse, 1); // ADC A: Brake early
-    CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 1, CyFalse, 1); // ADC B: Brake early
-    CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 1, CyFalse, 1); // DAC: Empty completely
-    CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 1, CyFalse, 1); // Unused: Empty completely
+    CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 6, CyTrue, 1); // ADC A: Watermark 6 words before full
+    CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 6, CyTrue, 1); // ADC B: Watermark 6 words before full
+    CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 6, CyTrue, 1); // DAC: Watermark 6 words before empty
+    CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 6, CyTrue, 1); // Unused: Watermark 6 words before empty
 /* -----------------------------------------------------------------------------*/
 
 /* =========================== Added By Ahmed.Sahwky ===========================*/
@@ -891,7 +909,7 @@ void CyFxSlFifoApplnInit (void) {
     CyU3PGpioSimpleConfig_t gpioConf;
 
     /* Configure LED GPIOs as Outputs */
-    gpioConf.outValue    = CyFalse;  // Start with LEDs OFF
+    gpioConf.outValue    = CyFalse;  // Start with LEDs OFF (Active High: 0V = OFF)
     gpioConf.driveLowEn  = CyTrue;   // Allow pin to pull to Ground
     gpioConf.driveHighEn = CyTrue;   // Allow pin to push 3.3V/1.8V
     gpioConf.inputEn     = CyFalse;  // Disable input buffer
@@ -915,6 +933,20 @@ void CyFxSlFifoApplnInit (void) {
     if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch3 Config Fail\n");
     apiRetStatus = CyU3PGpioSetSimpleConfig(Ch4_Coupling_pin, &gpioConf); // Init Ch 4 Coupling
     if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AC-DC Coupling Ch4 Config Fail\n");
+
+    // Endpoint Enable Pins Init (Active Low)
+    // ADC1 Default Enabled (0V)
+    gpioConf.outValue = CyFalse; 
+    apiRetStatus = CyU3PGpioSetSimpleConfig(ADC1_EN_PIN, &gpioConf);
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "ADC1_EN_PIN Config Fail\n");
+    
+    // ADC2 & AWG Default Disabled (3.3V)
+    gpioConf.outValue = CyTrue; 
+    apiRetStatus = CyU3PGpioSetSimpleConfig(ADC2_EN_PIN, &gpioConf);
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "ADC2_EN_PIN Config Fail\n");
+    apiRetStatus = CyU3PGpioSetSimpleConfig(AWG_EN_PIN, &gpioConf);
+    if (apiRetStatus != CY_U3P_SUCCESS) CyU3PDebugPrint(4, "AWG_EN_PIN Config Fail\n");
+
 /* ==============================================================================*/
 
     /* Start the state machine. */
@@ -1084,6 +1116,10 @@ void CyFxSwitchtoslFifo(void) {
     io_cfg.gpioSimpleEn[Ch2_Coupling_pin / 32] |= (1 << (Ch2_Coupling_pin % 32));
     io_cfg.gpioSimpleEn[Ch3_Coupling_pin / 32] |= (1 << (Ch3_Coupling_pin % 32));
     io_cfg.gpioSimpleEn[Ch4_Coupling_pin / 32] |= (1 << (Ch4_Coupling_pin % 32));
+
+    io_cfg.gpioSimpleEn[ADC1_EN_PIN / 32] |= (1 << (ADC1_EN_PIN % 32));
+    io_cfg.gpioSimpleEn[ADC2_EN_PIN / 32] |= (1 << (ADC2_EN_PIN % 32));
+    io_cfg.gpioSimpleEn[AWG_EN_PIN / 32] |= (1 << (AWG_EN_PIN % 32));
       /* -----------------------------------------------------------------------------*/
     status = CyU3PDeviceConfigureIOMatrix (&io_cfg);
     if (status != CY_U3P_SUCCESS) {

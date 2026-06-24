@@ -47,3 +47,30 @@ GPI## *FPGA Configuration Pin Mapping
 | `J8`           | `DQ14`          | `GPIO[14]` |               | `B6`         | `DQ14`               |
 | `G8`           | `DQ15`          | `GPIO[15]` |               | `C10`        | `DQ15`               |
 
+#### *STATE LED Pins Mappin
+
+| CY-FX3 Pin Num | CY-FX3 Pin Name | GPIO Num   | Schematic Track Name |
+| :------------- | :-------------- | :--------- | :------------------- |
+| `K2`           | `DQ16`          | `GPIO[33]` | `LED1`               |
+| `K1`           | `DQ18`          | `GPIO[35]` | `LED2`               |
+| `H2`           | `DQ22`          | `GPIO[39]` | `LED3`               |
+| `G2`           | `DQ25`          | `GPIO[42]` | `LED4`               |
+
+#### *AC-DC Coupling Pins Mappin
+
+| CY-FX3 Pin Num | CY-FX3 Pin Name | GPIO Num   | Schematic Track Name |
+| :------------- | :-------------- | :--------- | :------------------- |
+| `J1`           | `DQ21`          | `GPIO[38]` | `SELECTOR_DC_AC1`    |
+| `J2`           | `DQ19`          | `GPIO[36]` | `SELECTOR_DC_AC2`    |
+| `J3`           | `DQ20`          | `GPIO[37]` | `SELECTOR_DC_AC3`    |
+| `J4`           | `DQ17`          | `GPIO[34]` | `SELECTOR_DC_AC4`    |
+
+#### *Power Control Pins Mappin
+
+| CY-FX3 Pin Num | CY-FX3 Pin Name | GPIO Num   | Schematic Track Name |
+| :------------- | :-------------- | :--------- | :------------------- |
+| `E1`           | `DQ29`          | `GPIO[47]` | `FE_PG`              |
+| `E4`           | `DQ31`          | `GPIO[49]` | `FE_EN`              |
+| `C4`           | `I2S_MCLK`      | `GPIO[57]` | `ACQ_EN`             |
+
+
