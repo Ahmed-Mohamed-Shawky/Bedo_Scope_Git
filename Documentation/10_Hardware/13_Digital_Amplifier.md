@@ -15,7 +15,7 @@ aliases: [Digital Amplifier, LMH6518]
 ## Architecture and Control
 - **Hardware Configuration:** One LMH6518 per channel (Total of 4 PGAs in Prototype 2).
 - **Control Interface:** 3-wire SPI (`PGA_CSn`, `PGA_SCLK`, `PGA_SDIO`) driven by the FPGA.
-- **Offset Control:** The vertical offset for each PGA is provided by an external 4-Channel I2C DAC ([[14_Offset_DAC]]).
+- **Offset Control:** The vertical offset for each PGA is provided by an external 4-Channel I2C DAC ([[14_Analog_Offset_DAC]]).
 - **Output:** The LMH6518 provides a differential output that is directly coupled to the ADC subsystem ([[11_ADC_Subsystem]]).
 
 ## Pin Connections & Functions
@@ -29,7 +29,7 @@ The LMH6518 provides digitally controlled variable gain. Below are the critical 
 | **CSn**| Digital Input | Active-low SPI Chip Select. Driven by the FPGA (`PGA_CSn`) to initiate SPI transactions. |
 | **SCLK** | Digital Input | SPI Serial Clock. Driven by the FPGA (`PGA_SCLK`). |
 | **SDIO** | Digital I/O | SPI Serial Data In/Out. Driven by the FPGA (`PGA_SDIO`) to set the gain registers and filters. |
-| **V_AUX** | Analog Input | Auxiliary offset voltage input. Driven by the 4-Channel I2C DAC ([[14_Offset_DAC\|MCP4728]]) to control vertical shift. |
+| **V_AUX** | Analog Input | Auxiliary offset voltage input. Driven by the 4-Channel I2C DAC ([[14_Analog_Offset_DAC\|MCP4728]]) to control vertical shift. |
 
 ## Datasheet References
 

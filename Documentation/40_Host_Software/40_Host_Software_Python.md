@@ -9,18 +9,19 @@ The application is written in **Python 3** and utilizes the following core techn
 
 ## 1. Threading & Data Flow Architecture
 
-The architecture currently relies heavily on the main GUI thread combined with asynchronous recovery workers.
+The architecture separates the GUI rendering, USB data fetching, and hardware recovery into dedicated threads to ensure the application remains responsive.
 
-### 1.1 The Main GUI Loop (`QTimer`)
-Instead of a dedicated data-fetching thread, the application uses a Qt `QTimer` (`background_task_tick`) running every 50ms. 
-*   During each tick, if "Continuous Read" is enabled, the GUI blocks briefly to pull exactly 8192 bytes (4096 samples × 2 bytes/sample) from both Endpoint `0x81` and `0x82` via `ep.XferData()`.
-*   The raw data is immediately demultiplexed (e.g., separating the 16-bit word into `Ch1` [lower 8-bits] and `Ch2` [upper 8-bits]).
-*   The `pyqtgraph` lines are immediately updated with the new arrays.
+### 1.1 USB Worker Thread (`usb_worker_thread`)
+To prevent the application from hanging on stalled USB transactions, high-speed data acquisition is handled by a dedicated background thread.
+*   When "Continuous Read" is enabled, this thread pulls chunks of data (typically 8192 bytes for 4096 samples × 2 bytes/sample) from Endpoints `0x81` and `0x82` via `ep.XferData()`.
+*   The raw data is demultiplexed (e.g., separating the 16-bit word into `Ch1` [lower 8-bits] and `Ch2` [upper 8-bits]) and safely appended to thread-safe `collections.deque` history queues using a threading lock.
 
-> [!WARNING]
-> Because `XferData` is called synchronously inside the GUI thread's timer tick, a stalled USB transaction (e.g., if the FPGA stops asserting `SLRD_N`) will freeze the entire application until the endpoint timeout expires (currently set to 50ms).
+### 1.2 The Main GUI Loop (`QTimer`)
+The application uses a Qt `QTimer` (`background_task_tick`) running every 50ms on the main thread to update the UI.
+*   During each tick, it retrieves the latest arrays from the data history queues and updates the `pyqtgraph` plots without blocking on USB transfers.
+*   This ensures smooth interaction even if the FPGA stops asserting `SLRD_N`.
 
-### 1.2 Hardware Recovery Thread
+### 1.3 Hardware Recovery Thread
 To prevent the application from hanging when the FX3 is physically disconnected or rebooted, a separate `recovery_worker` background thread is spawned. This thread:
 1.  Polls the USB bus for the FX3 Bootloader PID (`0x00F3`).
 2.  If found, flashes the `ConfigFpgaSlaveFifoSync.img` RAM image.
@@ -31,11 +32,16 @@ To prevent the application from hanging when the FX3 is physically disconnected 
 ## 2. Hardware Control Implementation
 
 ### 2.1 Cypress Vendor Commands (Control Transfers)
-Low-speed toggles (AC/DC coupling relays and Front Panel LEDs) are handled by sending USB Control Transfers (`ReqType = CyConst.REQ_VENDOR`) over Endpoint 0 directly to the FX3 CPU.
-*   `CMD_LED_STATE (0xA5)`
-*   `CMD_COUPLING_STATE (0x5A)`
+Low-speed toggles and state configurations are handled by sending USB Control Transfers (`ReqType = CyConst.REQ_VENDOR`) over Endpoint 0 directly to the FX3 CPU.
+*   `CMD_LED_STATE (0xA5)`: Front Panel LEDs
+*   `CMD_COUPLING_STATE (0x5A)`: AC/DC coupling relays
+*   `CMD_FPGA_ENABLES (0xA6)`: Toggles FPGA subsystem enables (ADC1, ADC2, and AWG enables) based on the active endpoints checkboxes in the GUI.
 
-### 2.2 Pending Prototype 2 Upgrades
+### 2.2 Bulk Transfers
+High-speed data uses Bulk endpoints:
+*   **EP `0x81`, `0x82` (IN):** Receives demultiplexed ADC data.
+*   **EP `0x03` (OUT):** Transmits AWG waveform data (e.g., sine/cosine tables) down to the DAC908.
+
+### 2.3 Pending Prototype 2 Upgrades
 Based on the Prototype 2 hardware and FPGA specification, the host software will need the following expansions:
-1.  **FPGA Subsystem Enables:** New vendor commands must be added to toggle `GPIO[22]`, `GPIO[23]`, and `GPIO[25]` (ADC1, ADC2, and AWG enables).
-2.  **Hardware FSM Configuration (EP 0x04):** A new bulk OUT endpoint (`0x04`) needs to be bound in the `ep_dict`. The GUI will need to construct and send 16-bit control frames to this endpoint to set the PGA gains, Scope Offsets, and Sync Module routing.
+1.  **Hardware FSM Configuration (EP 0x04):** A new bulk OUT endpoint (`0x04`) needs to be bound in the `ep_dict`. The GUI will need to construct and send 16-bit control frames to this endpoint to set the PGA gains, Scope Offsets, and Sync Module routing.
