@@ -20,7 +20,6 @@
  ## ===========================
 */
 
-/* This file contains the constants and definitions used by the Slave FIFO application example */
 
 #ifndef _INCLUDED_CYFXSLFIFOASYNC_H_
 #define _INCLUDED_CYFXSLFIFOASYNC_H_
@@ -43,6 +42,11 @@
 #define Ch3_Coupling_pin 	37	//Ch1 Status Led GPIO[37] -> J3
 #define Ch4_Coupling_pin 	34	//Ch2 Status Led GPIO[34] -> J4
 
+// Endpoint Enable pins
+#define ADC1_EN_PIN         22
+#define ADC2_EN_PIN         23
+#define AWG_EN_PIN          25
+
 // *********** Define Vendor Commands ***********
 // Define Led Channels (wIndex)	"Channel Number"
 #define	Ch1_Windex 		  1
@@ -61,6 +65,9 @@
 	// Define Coupling states    (wValue)
 	#define AC_Coupling		   		0
 	#define DC_Coupling				1
+
+// Endpoint Enable Command
+#define VND_CMD_ENDPOINT_ENABLE     0xA6
 
 
 /* -----------------------------------------------------------------------------*/

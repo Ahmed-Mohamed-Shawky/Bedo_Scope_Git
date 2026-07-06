@@ -39,6 +39,7 @@ EP_DAC_OUT         = 0x03
 # Custom Vendor Commands
 CMD_LED_STATE      = 0xA5
 CMD_COUPLING_STATE = 0x5A
+CMD_Endpoint_Control = 0xA6
 # ==============================================================================
 
 if not os.path.exists(CYUSB_DLL_PATH):
