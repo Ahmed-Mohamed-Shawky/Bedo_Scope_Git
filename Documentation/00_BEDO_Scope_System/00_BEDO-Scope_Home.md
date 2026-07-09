@@ -20,7 +20,7 @@ The physical board design (KiCad) and analog signal conditioning.
   - [[12_DAC_AWG_Subsystem|12. AWG DAC Subsystem (DAC908E)]]
   - [[13_Digital_Amplifier|13. Programmable Gain Amplifier (LMH6518)]]
   - [[14_Analog_Offset_DAC|14. Scope Offset Control (MCP4728 & MCP4725)]]
-  - [[16_Sync_Interface|15. Synchronization Interface (FIN1019MTCX)]]
+  - [[17_Sync_Interface|15. Synchronization Interface (FIN1019MTCX)]]
 
 ### 2. FPGA & Digital Logic (Prototype 2)
 The Xilinx Vivado (2022.1) project that orchestrates the high-speed data sampling, buffering, hardware FSM control, and external clock synchronization.
@@ -67,4 +67,4 @@ However, moving into the Implementation Phase, I have identified a few **potenti
 ## Important Reference Documents
 - [[BEDO-Scope Specifications]]
 - [[BEDOSCOPE.xlsx]]
-- [[Plugins used]]
+- [[99_Important_Plugins_used]]

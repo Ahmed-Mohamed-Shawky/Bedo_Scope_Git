@@ -78,7 +78,7 @@ A **PC-based USB Digital Storage Oscilloscope (DSO) and Arbitrary Waveform Gener
 │  │  ├── clk_wiz_0 (MMCM IP)                                     │            │
 │  │  │   ├── clk_FX3_100mhz → FX3 PCLK + Bridge FSM              │            │
 │  │  │   ├── clk_ADC_80mhz  → ADC clocks                         │            │
-│  │  │   └── clk_DAC_100mhz → DAC write clock                    │            │
+│  │  │   └── clk_AWG_100mhz → DAC write clock                    │            │
 │  │  │                                                           │            │
 │  │  ├── adc1_reader   (adc_reader.v)                            │            │
 │  │  │   ├── Reads 8-bit parallel from ADC1_A (Ch1)              │            │
@@ -189,8 +189,8 @@ All clock forwarding to external pins uses **ODDR** primitives (clean, glitch-fr
 | DAC (AWG)               | **[[12_DAC_AWG_Subsystem\|DAC908E_2K5]]** | 1 (single channel)    | 8-bit parallel     | FPGA       |
 | PGA                     | **[[13_Digital_Amplifier\|LMH6518]]**     | 4 (1 per ADC channel) | SPI                | FPGA       |
 | Offset DAC (Scope)      | **[[14_Analog_Offset_DAC\|MCP4728]]**     | 1 (4 Channels)        | I2C                | FPGA       |
-| Offset DAC (AWG)        | **[[15_AWG_Offset_DAC\|MCP4725]]**        | 1 (single Channels)   | I2C                | FPGA       |
-| Sync Transceiver        | **[[16_Sync_Interface\|FIN1019MTCX]]**    | 1                     | GPIO               | FPGA       |
+| Offset DAC (AWG)        | **[[16_AWG_Fine_Offset_Digital_Pot\|MCP4725]]**        | 1 (single Channels)   | I2C                | FPGA       |
+| Sync Transceiver        | **[[17_Sync_Interface\|FIN1019MTCX]]**    | 1                     | GPIO               | FPGA       |
 | AC/DC Coupling Mux      | TMUX4053                                  | Per channel           | GPIO               | FX3        |
 | TERM "Impedance" Relays | Present                                   | Per channel           | GPIO               | FPGA       |
 | 50x Attenuator Relays   | Present                                   | Per channel           | GPIO               | FPGA       |

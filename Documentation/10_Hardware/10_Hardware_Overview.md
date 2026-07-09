@@ -73,8 +73,8 @@ The AFE is responsible for signal conditioning and digitization.
 - **`11_ADC_Subsystem.md`**: Dual **[[11_ADC_Subsystem|AD9288]]** 8-bit Analog-to-Digital Converters (4 channels total).
 - **`12_DAC_AWG_Subsystem.md`**: **[[12_DAC_AWG_Subsystem|DAC908E_2K5]]** 8-bit Digital-to-Analog Converter for the Arbitrary Waveform Generator (AWG) channel.
 - **`13_Digital_Amplifier.md`**: Quad **[[13_Digital_Amplifier|LMH6518]]** Variable Gain Amplifiers (SPI controlled) for the analog input front end.
-- **`14_Offset_DAC.md`**: **[[14_Analog_Offset_DAC|MCP4728]]** (4-channel, I2C) and **[[15_AWG_Offset_DAC|MCP4725]]** (1-channel, I2C) for precise DC offset adjustments.
-- **`15_Sync_Interface.md`**: **[[16_Sync_Interface|FIN1019MTCX]]** LVDS transceiver handling external BNC clock sync (In/Out).
+- **`14_Offset_DAC.md`**: **[[14_Analog_Offset_DAC|MCP4728]]** (4-channel, I2C) and **[[16_AWG_Fine_Offset_Digital_Pot|MCP4725]]** (1-channel, I2C) for precise DC offset adjustments.
+- **`15_Sync_Interface.md`**: **[[17_Sync_Interface|FIN1019MTCX]]** LVDS transceiver handling external BNC clock sync (In/Out).
 
 ### 2. Digital Core (FPGA)
 The **[[20_FPGA_Architecture|FPGA]]** acts as the central brain for hardware timing and high-speed data routing. 

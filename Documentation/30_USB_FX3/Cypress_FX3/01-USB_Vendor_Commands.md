@@ -31,21 +31,22 @@ Indicates the active read-state of each specific channel.
 ### [AC/DC Coupling Control](USB_AC_DC_Offset_Vendor_Cmd.md)
 Drives the analog front-end relays/switches to set the coupling mode of the input signals.
 
-| Channel | Macro Name | FX3 GPIO | Physical Pin |
-| :--- | :--- | :---: | :---: |
-| **CH 1** | `Ch1_Coupling_pin` | `38` | J1 |
-| **CH 2** | `Ch2_Coupling_pin` | `36` | J2 |
-| **CH 3** | `Ch3_Coupling_pin` | `37` | J3 |
-| **CH 4** | `Ch4_Coupling_pin` | `34` | J4 |
+| Channel  | Macro Name         | FX3 GPIO | Physical Pin |
+| :------- | :----------------- | :------: | :----------: |
+| **CH 1** | `Ch1_Coupling_pin` |   `38`   |      J1      |
+| **CH 2** | `Ch2_Coupling_pin` |   `36`   |      J2      |
+| **CH 3** | `Ch3_Coupling_pin` |   `37`   |      J3      |
+| **CH 4** | `Ch4_Coupling_pin` |   `34`   |      J4      |
 
 ### Endpoint Enable Control
 Drives the Enable pins for the analog to digital converters and arbitrary waveform generator. These are **Active-Low** pins.
 
-| Endpoint Target | Macro Name | FX3 GPIO | Active-Low Logic |
-| :--- | :--- | :---: | :--- |
-| **ADC 1** (EP 0x81) | `ADC1_EN_PIN` | `22` | `0V` = Enabled |
-| **ADC 2** (EP 0x82) | `ADC2_EN_PIN` | `23` | `0V` = Enabled |
-| **AWG** (EP 0x03) | `AWG_EN_PIN` | `25` | `0V` = Enabled |
+| Endpoint Target     | Macro Name    | FX3 GPIO | Physical Pin | Active-Low Logic |
+| :------------------ | :------------ | :------: | :----------: | :--------------- |
+| **ADC 1** (EP 0x81) | `ADC1_EN_PIN` |   `22`   |      G6      | `0V` = Enabled   |
+| **ADC 2** (EP 0x82) | `ADC2_EN_PIN` |   `23`   |      K6      | `0V` = Enabled   |
+| **AWG** (EP 0x03)   | `AWG_EN_PIN`  |   `25`   |      G5      | `0V` = Enabled   |
+
 
 ---
 
