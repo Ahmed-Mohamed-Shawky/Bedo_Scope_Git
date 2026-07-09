@@ -1,1 +1,53 @@
+# Excel temporary files
 ~$*.xlsx
+
+# ----------------------------------------------------
+# FX3 / Eclipse IDE Build & Cache Files
+# ----------------------------------------------------
+SW/CY_WS/.metadata/
+SW/CY_WS/*/Debug/
+SW/CY_WS/*/Release/
+*.elf
+*.img
+*.lst
+*.map
+*.o
+
+# ----------------------------------------------------
+# Vivado FPGA Build & Cache Files
+# Note: Source files in BEDO_Scope_FPGA_V2 are tracked!
+# ----------------------------------------------------
+SW/Vivado_2022.1_WS/*/.cache/
+SW/Vivado_2022.1_WS/*/.Xil/
+SW/Vivado_2022.1_WS/*/*.runs/
+SW/Vivado_2022.1_WS/*/*.sim/
+SW/Vivado_2022.1_WS/*/*.cache/
+*.jou
+*.log
+*.pb
+*.dcp
+*.rpt
+*.rpx
+*.vdi
+*.vds
+*.wpc
+*.wdf
+*.bit
+
+# ----------------------------------------------------
+# Hardware / KiCad Auto-Saves
+# ----------------------------------------------------
+_autosave-*.kicad_sch
+_autosave-*.kicad_pcb
+
+# ----------------------------------------------------
+# Miscellaneous / User specific
+# ----------------------------------------------------
+*.pssettings
+*.rar
+*.zip
+
+# ----------------------------------------------------
+# Obsidian Workspace (Local State)
+# ----------------------------------------------------
+Documentation/.obsidian/workspace.json
