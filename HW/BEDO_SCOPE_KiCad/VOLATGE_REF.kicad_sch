@@ -7875,7 +7875,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERJ-2BSFR10X"
+		(property "SUPPLIER PART NUMBER 1" "603-PT0402FR-7W0R1L"
 			(at 158.242 96.52 0)
 			(effects
 				(font
@@ -7894,7 +7894,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 158.242 94.274 0)
 			(effects
 				(font
@@ -7904,7 +7904,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERJ-2BSFR10X"
+		(property "MANUFACTURER PART NUMBER" "PT0402FR-7W0R1L"
 			(at 158.242 94.274 0)
 			(effects
 				(font
@@ -11980,7 +11980,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERJ-2BSFR10X"
+		(property "SUPPLIER PART NUMBER 1" "603-PT0402FR-7W0R1L"
 			(at 26.162 167.64 0)
 			(effects
 				(font
@@ -11999,7 +11999,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 26.162 165.394 0)
 			(effects
 				(font
@@ -12009,7 +12009,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERJ-2BSFR10X"
+		(property "MANUFACTURER PART NUMBER" "PT0402FR-7W0R1L"
 			(at 26.162 165.394 0)
 			(effects
 				(font

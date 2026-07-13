@@ -15398,7 +15398,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Kamaya"
+		(property "MANUFACTURER" "YAGEO"
 			(at 401.32 322.58 90)
 			(effects
 				(font
@@ -15407,7 +15407,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RMC1/16S-500JTH"
+		(property "MANUFACTURER PART NUMBER" "AC0402JR-0750RL"
 			(at 401.32 322.58 90)
 			(effects
 				(font
@@ -15425,7 +15425,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "791-RMC1/16S-500JTH"
+		(property "SUPPLIER PART NUMBER 1" "603-AC0402JR-0750RL"
 			(at 401.32 322.58 90)
 			(effects
 				(font
@@ -15578,7 +15578,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "GRM188R60J106KE47D"
+		(property "MANUFACTURER PART NUMBER" "RT188C71C475KE13J"
 			(at 106.68 297.18 90)
 			(effects
 				(font
@@ -15596,7 +15596,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "81-GRM188R60J106KE7D"
+		(property "SUPPLIER PART NUMBER 1" "81-RT188C71C475KE13J"
 			(at 106.68 297.18 90)
 			(effects
 				(font
@@ -15672,7 +15672,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Kamaya"
+		(property "MANUFACTURER" "YAGEO"
 			(at 397.51 318.77 90)
 			(effects
 				(font
@@ -15681,7 +15681,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RMC1/16S-500JTH"
+		(property "MANUFACTURER PART NUMBER" "AC0402JR-0750RL"
 			(at 397.51 318.77 90)
 			(effects
 				(font
@@ -15699,7 +15699,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "791-RMC1/16S-500JTH"
+		(property "SUPPLIER PART NUMBER 1" "603-AC0402JR-0750RL"
 			(at 397.51 318.77 90)
 			(effects
 				(font
@@ -20545,7 +20545,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "538-73100-0105"
+		(property "SUPPLIER PART NUMBER 1" "538-73100-0105 "
 			(at 554.45 227.33 0)
 			(effects
 				(font
@@ -20575,7 +20575,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "73100-0105"
+		(property "MANUFACTURER PART NUMBER" "73100-0105 "
 			(at 554.99 226.06 0)
 			(effects
 				(font
@@ -21784,7 +21784,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER 1" "Texas Instruments"
+		(property "SUPPLIER 1" "Mouser"
 			(at 439.166 322.072 0)
 			(effects
 				(font
@@ -21794,7 +21794,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "TPD1E1B04DPYR"
+		(property "SUPPLIER PART NUMBER 1" "595-TPD1E1B04DPYR "
 			(at 439.166 322.072 0)
 			(effects
 				(font
@@ -22844,7 +22844,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER 1" "Texas Instruments"
+		(property "SUPPLIER 1" "Mouser"
 			(at 534.416 230.632 0)
 			(effects
 				(font
@@ -22854,7 +22854,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "TPD1E1B04DPYR"
+		(property "SUPPLIER PART NUMBER 1" "595-TPD1E1B04DPYR "
 			(at 534.416 230.632 0)
 			(effects
 				(font
@@ -23891,7 +23891,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "GRM188R60J106KE47D"
+		(property "MANUFACTURER PART NUMBER" "RT188C71C475KE13J"
 			(at 15.24 274.32 90)
 			(effects
 				(font
@@ -23909,7 +23909,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "81-GRM188R60J106KE7D"
+		(property "SUPPLIER PART NUMBER 1" "81-RT188C71C475KE13J"
 			(at 15.24 274.32 90)
 			(effects
 				(font
@@ -30442,7 +30442,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "538-73100-0105"
+		(property "SUPPLIER PART NUMBER 1" "538-73100-0105 "
 			(at 460.47 318.77 0)
 			(effects
 				(font
@@ -30472,7 +30472,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "73100-0105"
+		(property "MANUFACTURER PART NUMBER" "73100-0105 "
 			(at 461.01 317.5 0)
 			(effects
 				(font
@@ -33366,7 +33366,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "GRM188R60J106KE47D"
+		(property "MANUFACTURER PART NUMBER" "RT188C71C475KE13J"
 			(at 16.51 293.37 90)
 			(effects
 				(font
@@ -33384,7 +33384,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "81-GRM188R60J106KE7D"
+		(property "SUPPLIER PART NUMBER 1" "81-RT188C71C475KE13J"
 			(at 16.51 293.37 90)
 			(effects
 				(font
@@ -33471,7 +33471,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "GRM188R60J106KE47D"
+		(property "MANUFACTURER PART NUMBER" "RT188C71C475KE13J"
 			(at 21.59 293.37 90)
 			(effects
 				(font
@@ -33489,7 +33489,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "81-GRM188R60J106KE7D"
+		(property "SUPPLIER PART NUMBER 1" "81-RT188C71C475KE13J"
 			(at 21.59 293.37 90)
 			(effects
 				(font
@@ -33668,7 +33668,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Kamaya"
+		(property "MANUFACTURER" "YAGEO"
 			(at 401.32 325.12 90)
 			(effects
 				(font
@@ -33677,7 +33677,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RMC1/16S-500JTH"
+		(property "MANUFACTURER PART NUMBER" "AC0402JR-0750RL"
 			(at 401.32 325.12 90)
 			(effects
 				(font
@@ -33695,7 +33695,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "791-RMC1/16S-500JTH"
+		(property "SUPPLIER PART NUMBER 1" "603-AC0402JR-0750RL"
 			(at 401.32 325.12 90)
 			(effects
 				(font
@@ -33836,7 +33836,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Kamaya"
+		(property "MANUFACTURER" "YAGEO"
 			(at 397.51 328.93 90)
 			(effects
 				(font
@@ -33845,7 +33845,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RMC1/16S-500JTH"
+		(property "MANUFACTURER PART NUMBER" "AC0402JR-0750RL"
 			(at 397.51 328.93 90)
 			(effects
 				(font
@@ -33863,7 +33863,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "791-RMC1/16S-500JTH"
+		(property "SUPPLIER PART NUMBER 1" "603-AC0402JR-0750RL"
 			(at 397.51 328.93 90)
 			(effects
 				(font
@@ -34437,7 +34437,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 433.07 324.358 90)
 			(effects
 				(font
@@ -34464,7 +34464,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Kamaya"
+		(property "MANUFACTURER" "SEI Stackpole"
 			(at 433.07 322.58 90)
 			(effects
 				(font
@@ -34473,7 +34473,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RMC1/16S-500JTH"
+		(property "MANUFACTURER PART NUMBER" "RNAN0805BKE50R0"
 			(at 433.07 322.58 90)
 			(effects
 				(font
@@ -34491,7 +34491,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "791-RMC1/16S-500JTH"
+		(property "SUPPLIER PART NUMBER 1" "708-RNAN0805BKE50R0"
 			(at 433.07 322.58 90)
 			(effects
 				(font

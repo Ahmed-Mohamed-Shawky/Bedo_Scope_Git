@@ -3548,7 +3548,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERA-2AEB301X"
+		(property "SUPPLIER PART NUMBER 1" "603-RT0402BRD07300RL"
 			(at 102.87 110.49 0)
 			(effects
 				(font
@@ -3557,7 +3557,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 102.87 110.49 0)
 			(effects
 				(font
@@ -3575,7 +3575,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERA-2AEB301X"
+		(property "MANUFACTURER PART NUMBER" "RT0402BRD07300RL"
 			(at 102.87 110.49 0)
 			(effects
 				(font
@@ -3944,7 +3944,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERA-2AEB301X"
+		(property "SUPPLIER PART NUMBER 1" "603-RT0402BRD07300RL"
 			(at 118.11 113.03 0)
 			(effects
 				(font
@@ -3953,7 +3953,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 118.11 113.03 0)
 			(effects
 				(font
@@ -3971,7 +3971,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERA-2AEB301X"
+		(property "MANUFACTURER PART NUMBER" "RT0402BRD07300RL"
 			(at 118.11 113.03 0)
 			(effects
 				(font
@@ -4103,7 +4103,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERA-2AEB301X"
+		(property "SUPPLIER PART NUMBER 1" "603-RT0402BRD07300RL"
 			(at 102.87 100.33 0)
 			(effects
 				(font
@@ -4112,7 +4112,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 102.87 100.33 0)
 			(effects
 				(font
@@ -4130,7 +4130,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERA-2AEB301X"
+		(property "MANUFACTURER PART NUMBER" "RT0402BRD07300RL"
 			(at 102.87 100.33 0)
 			(effects
 				(font
@@ -4339,7 +4339,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "667-ERA-2AEB301X"
+		(property "SUPPLIER PART NUMBER 1" "603-RT0402BRD07300RL"
 			(at 118.11 97.79 0)
 			(effects
 				(font
@@ -4348,7 +4348,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER" "Panasonic"
+		(property "MANUFACTURER" "Yageo"
 			(at 118.11 97.79 0)
 			(effects
 				(font
@@ -4366,7 +4366,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "ERA-2AEB301X"
+		(property "MANUFACTURER PART NUMBER" "RT0402BRD07300RL"
 			(at 118.11 97.79 0)
 			(effects
 				(font

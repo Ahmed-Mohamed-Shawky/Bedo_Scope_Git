@@ -2715,7 +2715,7 @@
 	)
 	(text "1V,1V,1.2V"
 		(exclude_from_sim no)
-		(at 119.38 176.53 0)
+		(at 154.94 159.258 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2737,7 +2737,7 @@
 	)
 	(text "The recommended power-on sequence to achieve minimum current draw for the GTP transceivers is VCCINT, VMGTAVCC, VMGTAVTT"
 		(exclude_from_sim no)
-		(at 20.32 173.99 0)
+		(at 22.352 159.258 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7071,7 +7071,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0M"
+		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0MR21"
 			(at 228.092 20.32 0)
 			(effects
 				(font
@@ -8301,7 +8301,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0M"
+		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0MR21"
 			(at 228.092 71.12 0)
 			(effects
 				(font
@@ -10360,7 +10360,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0M"
+		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0MR21"
 			(at 83.312 20.32 0)
 			(effects
 				(font

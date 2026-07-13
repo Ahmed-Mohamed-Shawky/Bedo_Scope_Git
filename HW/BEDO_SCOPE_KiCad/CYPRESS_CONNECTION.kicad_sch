@@ -12550,7 +12550,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "PTS636 SK25F SMTR LFS"
+		(property "MANUFACTURER PART NUMBER" "PTS636SK25SMTRLF"
 			(at 334.01 69.85 0)
 			(effects
 				(font
@@ -12568,7 +12568,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "611-PTS636SK25FSMTRL"
+		(property "SUPPLIER PART NUMBER 1" "611-PTS636SK25SMTRLF"
 			(at 334.01 69.85 0)
 			(effects
 				(font
@@ -13240,7 +13240,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 511.272 209.662 0)
 			(effects
 				(font
@@ -13270,7 +13270,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 515.112 210.538 0)
 			(effects
 				(font
@@ -14541,7 +14541,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 464.282 210.932 0)
 			(effects
 				(font
@@ -14571,7 +14571,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 468.122 211.808 0)
 			(effects
 				(font
@@ -14895,7 +14895,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 465.552 240.142 0)
 			(effects
 				(font
@@ -14925,7 +14925,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 469.392 241.018 0)
 			(effects
 				(font
@@ -20679,7 +20679,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 511.272 238.872 0)
 			(effects
 				(font
@@ -20709,7 +20709,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 515.112 239.748 0)
 			(effects
 				(font

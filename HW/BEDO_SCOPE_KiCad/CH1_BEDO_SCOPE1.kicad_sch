@@ -25244,7 +25244,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER 1" "Mouser"
+		(property "SUPPLIER 1" "digikey"
 			(at 88.392 167.132 0)
 			(effects
 				(font
@@ -25254,7 +25254,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "OPA140AIDBVR"
+		(property "SUPPLIER PART NUMBER 1" "296-39097-1-ND "
 			(at 88.392 167.132 0)
 			(effects
 				(font
@@ -25788,7 +25788,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 64.232 86.472 0)
 			(effects
 				(font
@@ -25818,7 +25818,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 68.072 88.392 0)
 			(effects
 				(font
@@ -26778,7 +26778,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "652-TC33X-2-202E"
+		(property "SUPPLIER PART NUMBER 1" "652-TC33X-2-202G"
 			(at 240.792 202.692 0)
 			(effects
 				(font
@@ -26808,7 +26808,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "TC33X-2-202E"
+		(property "MANUFACTURER PART NUMBER" "652-TC33X-2-202G"
 			(at 240.792 202.692 0)
 			(effects
 				(font
@@ -29571,7 +29571,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "LMH6518SQX/NOPB"
+		(property "SUPPLIER PART NUMBER 1" "926-LMH6518SQ/NOPB"
 			(at 316.992 144.78 0)
 			(effects
 				(font
@@ -29601,7 +29601,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "LMH6518SQX/NOPB"
+		(property "MANUFACTURER PART NUMBER" "LMH6518SQ/NOPB"
 			(at 316.992 142.24 0)
 			(effects
 				(font
@@ -37008,7 +37008,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "603-RC0402FR-0735K7L"
+		(property "SUPPLIER PART NUMBER 1" "603-AA0402FR-0735K7L"
 			(at 214.336 169.672 0)
 			(effects
 				(font
@@ -37038,7 +37038,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RC0402FR-0735K7L"
+		(property "MANUFACTURER PART NUMBER" "AA0402FR-0735K7L"
 			(at 217.17 169.672 0)
 			(effects
 				(font
@@ -37307,7 +37307,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "538-73100-0105"
+		(property "SUPPLIER PART NUMBER 1" "538-73100-0105 "
 			(at 15.78 24.13 0)
 			(effects
 				(font
@@ -37337,7 +37337,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "73100-0105"
+		(property "MANUFACTURER PART NUMBER" "73100-0105 "
 			(at 15.24 22.86 0)
 			(effects
 				(font
@@ -38360,7 +38360,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "660-SG73P1JTTD30R0F"
+		(property "SUPPLIER PART NUMBER 1" "603-AC0603FR-0730RL"
 			(at 94.488 33.996 0)
 			(effects
 				(font
@@ -38390,7 +38390,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "SG73P1JTTD30R0F"
+		(property "MANUFACTURER PART NUMBER" "AC0603FR-0730RL"
 			(at 94.488 33.996 0)
 			(effects
 				(font
@@ -38595,7 +38595,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 203.932 86.472 0)
 			(effects
 				(font
@@ -38625,7 +38625,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 207.772 87.348 0)
 			(effects
 				(font

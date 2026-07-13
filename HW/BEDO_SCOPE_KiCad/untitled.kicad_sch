@@ -7720,7 +7720,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "GRM188R60J106KE47D"
+		(property "MANUFACTURER PART NUMBER" "RT188C71C475KE13J"
 			(at 106.68 127 90)
 			(effects
 				(font
@@ -7738,7 +7738,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "81-GRM188R60J106KE7D"
+		(property "SUPPLIER PART NUMBER 1" "81-RT188C71C475KE13J"
 			(at 106.68 127 90)
 			(effects
 				(font
@@ -10659,7 +10659,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "947-SC189CSKTRT"
+		(property "SUPPLIER PART NUMBER 1" "947-SC189HSKTRT"
 			(at 53.34 34.29 0)
 			(effects
 				(font
@@ -14241,7 +14241,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0M"
+		(property "SUPPLIER PART NUMBER 1" "652-SRP3212-1R0MR21"
 			(at 80.772 30.48 0)
 			(effects
 				(font
@@ -14469,7 +14469,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "603-RC0402FR-0735K7L"
+		(property "SUPPLIER PART NUMBER 1" "603-AA0402FR-0735K7L"
 			(at 249.896 76.962 0)
 			(effects
 				(font
@@ -14499,7 +14499,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "RC0402FR-0735K7L"
+		(property "MANUFACTURER PART NUMBER" "AA0402FR-0735K7L"
 			(at 252.73 76.962 0)
 			(effects
 				(font

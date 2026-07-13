@@ -8267,7 +8267,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 74.168 56.642 0)
 			(effects
 				(font
@@ -8297,7 +8297,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 74.168 56.642 0)
 			(effects
 				(font
@@ -9480,7 +9480,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER 1" "Mouser"
+		(property "SUPPLIER 1" "digikey"
 			(at 164.592 161.798 0)
 			(effects
 				(font
@@ -9490,7 +9490,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "OPA140AIDBVR"
+		(property "SUPPLIER PART NUMBER 1" "296-39097-1-ND "
 			(at 164.592 161.798 0)
 			(effects
 				(font
@@ -11423,7 +11423,7 @@
 				(hide yes)
 			)
 		)
-		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UW-7"
+		(property "SUPPLIER PART NUMBER 1" "621-DMN62D0UWQ-7"
 			(at 64.008 61.722 0)
 			(effects
 				(font
@@ -11453,7 +11453,7 @@
 				(hide yes)
 			)
 		)
-		(property "MANUFACTURER PART NUMBER" "DMN62D0UW-7"
+		(property "MANUFACTURER PART NUMBER" "DMN62D0UWQ-7"
 			(at 64.008 61.722 0)
 			(effects
 				(font
