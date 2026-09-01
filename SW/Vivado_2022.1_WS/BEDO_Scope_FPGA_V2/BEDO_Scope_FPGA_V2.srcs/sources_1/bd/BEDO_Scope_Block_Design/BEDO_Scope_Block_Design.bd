@@ -2,12 +2,223 @@
   "design": {
     "design_info": {
       "boundary_crc": "0x0",
+      "device": "xc7s25ftgb196-1",
       "gen_directory": "../../../../BEDO_Scope_FPGA_V2.gen/sources_1/bd/BEDO_Scope_Block_Design",
       "name": "BEDO_Scope_Block_Design",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "Hierarchical",
       "tool_version": "2022.1"
     },
-    "design_tree": {}
+    "design_tree": {
+      "clk_wiz_0": "",
+      "fifo_generator_0": "",
+      "fifo_generator_1": "",
+      "fifo_generator_2": "",
+      "fifo_generator_3": ""
+    },
+    "components": {
+      "clk_wiz_0": {
+        "vlnv": "xilinx.com:ip:clk_wiz:6.0",
+        "xci_name": "BEDO_Scope_Block_Design_clk_wiz_0_0",
+        "xci_path": "ip\\BEDO_Scope_Block_Design_clk_wiz_0_0\\BEDO_Scope_Block_Design_clk_wiz_0_0.xci",
+        "inst_hier_path": "clk_wiz_0",
+        "parameters": {
+          "CLKOUT1_JITTER": {
+            "value": "144.719"
+          },
+          "CLKOUT1_PHASE_ERROR": {
+            "value": "114.212"
+          },
+          "CLKOUT2_JITTER": {
+            "value": "151.652"
+          },
+          "CLKOUT2_PHASE_ERROR": {
+            "value": "114.212"
+          },
+          "CLKOUT2_REQUESTED_OUT_FREQ": {
+            "value": "80.000"
+          },
+          "CLKOUT2_USED": {
+            "value": "true"
+          },
+          "CLKOUT3_JITTER": {
+            "value": "144.719"
+          },
+          "CLKOUT3_PHASE_ERROR": {
+            "value": "114.212"
+          },
+          "CLKOUT3_USED": {
+            "value": "true"
+          },
+          "CLK_OUT1_PORT": {
+            "value": "clk_FX3_100mhz"
+          },
+          "CLK_OUT2_PORT": {
+            "value": "clk_ADC_80mhz"
+          },
+          "CLK_OUT3_PORT": {
+            "value": "clk_AWG_100mhz"
+          },
+          "MMCM_CLKFBOUT_MULT_F": {
+            "value": "8.000"
+          },
+          "MMCM_CLKOUT0_DIVIDE_F": {
+            "value": "8.000"
+          },
+          "MMCM_CLKOUT1_DIVIDE": {
+            "value": "10"
+          },
+          "MMCM_CLKOUT2_DIVIDE": {
+            "value": "8"
+          },
+          "NUM_OUT_CLKS": {
+            "value": "3"
+          },
+          "RESET_PORT": {
+            "value": "resetn"
+          },
+          "RESET_TYPE": {
+            "value": "ACTIVE_LOW"
+          }
+        }
+      },
+      "fifo_generator_0": {
+        "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+        "xci_name": "BEDO_Scope_Block_Design_fifo_generator_0_0",
+        "xci_path": "ip\\BEDO_Scope_Block_Design_fifo_generator_0_0\\BEDO_Scope_Block_Design_fifo_generator_0_0.xci",
+        "inst_hier_path": "fifo_generator_0",
+        "parameters": {
+          "Almost_Empty_Flag": {
+            "value": "true"
+          },
+          "Almost_Full_Flag": {
+            "value": "true"
+          },
+          "Enable_Safety_Circuit": {
+            "value": "true"
+          },
+          "Fifo_Implementation": {
+            "value": "Independent_Clocks_Block_RAM"
+          },
+          "Full_Flags_Reset_Value": {
+            "value": "1"
+          },
+          "Input_Data_Width": {
+            "value": "16"
+          },
+          "Input_Depth": {
+            "value": "8192"
+          },
+          "Output_Data_Width": {
+            "value": "16"
+          },
+          "Performance_Options": {
+            "value": "First_Word_Fall_Through"
+          }
+        }
+      },
+      "fifo_generator_1": {
+        "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+        "xci_name": "BEDO_Scope_Block_Design_fifo_generator_1_0",
+        "xci_path": "ip\\BEDO_Scope_Block_Design_fifo_generator_1_0\\BEDO_Scope_Block_Design_fifo_generator_1_0.xci",
+        "inst_hier_path": "fifo_generator_1",
+        "parameters": {
+          "Almost_Empty_Flag": {
+            "value": "true"
+          },
+          "Almost_Full_Flag": {
+            "value": "true"
+          },
+          "Enable_Safety_Circuit": {
+            "value": "true"
+          },
+          "Fifo_Implementation": {
+            "value": "Independent_Clocks_Block_RAM"
+          },
+          "Full_Flags_Reset_Value": {
+            "value": "1"
+          },
+          "Input_Data_Width": {
+            "value": "16"
+          },
+          "Input_Depth": {
+            "value": "8192"
+          },
+          "Output_Data_Width": {
+            "value": "16"
+          },
+          "Performance_Options": {
+            "value": "First_Word_Fall_Through"
+          }
+        }
+      },
+      "fifo_generator_2": {
+        "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+        "xci_name": "BEDO_Scope_Block_Design_fifo_generator_2_0",
+        "xci_path": "ip\\BEDO_Scope_Block_Design_fifo_generator_2_0\\BEDO_Scope_Block_Design_fifo_generator_2_0.xci",
+        "inst_hier_path": "fifo_generator_2",
+        "parameters": {
+          "Almost_Empty_Flag": {
+            "value": "true"
+          },
+          "Almost_Full_Flag": {
+            "value": "true"
+          },
+          "Enable_Safety_Circuit": {
+            "value": "true"
+          },
+          "Fifo_Implementation": {
+            "value": "Independent_Clocks_Block_RAM"
+          },
+          "Full_Flags_Reset_Value": {
+            "value": "1"
+          },
+          "Input_Data_Width": {
+            "value": "16"
+          },
+          "Input_Depth": {
+            "value": "8192"
+          },
+          "Output_Data_Width": {
+            "value": "16"
+          },
+          "Performance_Options": {
+            "value": "First_Word_Fall_Through"
+          },
+          "Use_Extra_Logic": {
+            "value": "false"
+          }
+        }
+      },
+      "fifo_generator_3": {
+        "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+        "xci_name": "BEDO_Scope_Block_Design_fifo_generator_3_0",
+        "xci_path": "ip\\BEDO_Scope_Block_Design_fifo_generator_3_0\\BEDO_Scope_Block_Design_fifo_generator_3_0.xci",
+        "inst_hier_path": "fifo_generator_3",
+        "parameters": {
+          "Enable_Safety_Circuit": {
+            "value": "true"
+          },
+          "Fifo_Implementation": {
+            "value": "Independent_Clocks_Block_RAM"
+          },
+          "Full_Flags_Reset_Value": {
+            "value": "1"
+          },
+          "Input_Data_Width": {
+            "value": "16"
+          },
+          "Input_Depth": {
+            "value": "8192"
+          },
+          "Output_Data_Width": {
+            "value": "16"
+          },
+          "Performance_Options": {
+            "value": "First_Word_Fall_Through"
+          }
+        }
+      }
+    }
   }
 }

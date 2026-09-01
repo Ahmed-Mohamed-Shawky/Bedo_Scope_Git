@@ -88,7 +88,7 @@ A **PC-based USB Digital Storage Oscilloscope (DSO) and Arbitrary Waveform Gener
 │  │  │   ├── Reads 8-bit parallel from ADC2_A (Ch3)              │            │
 │  │  │   ├── Reads 8-bit parallel from ADC2_B (Ch4)              │            │
 │  │  │   └── Packs into 16-bit → ADC2_FIFO (Ch3|Ch4)             │            │
-│  │  ├── dac_writer    (dac_writer.v)                            │            │
+│  │  ├── AWG_dac_writer    (dac_writer.v)                        │            │
 │  │  │   ├── Reads 16-bit from AWG_FIFO                          │            │
 │  │  │   ├── Neglegt FIFO MSB 8-bit                              │            │
 │  │  │   └── Writes FIFO LSB 8-bit parallel to DAC (AWG)         │            │
@@ -97,9 +97,10 @@ A **PC-based USB Digital Storage Oscilloscope (DSO) and Arbitrary Waveform Gener
 │  │  │   ├── PGA_Controller           (LMH6518)                  │            │
 │  │  │   │    └── SPI_Controller.v                               │            │
 │  │  │   ├── AWG_offset_Controller    (MCP4725)                  │            │
-│  │  │   │    └── I2C_Controller.v                               │            │
 │  │  │   ├── CHx_offset_controller    (MCP4728)                  │            │
-│  │  │   │    └── I2C_Controller.v                               │            │
+│  │  │   │    ├── I2C Controller is shared with                  │            │
+│  │  │   │    │    AWG & CHx offset controllers                  │            │
+│  │  │   │    └── I2C_Controller                                 │            │
 │  │  │   └── Sync_IN_OUT              (FIN1019MTCX)              │            │
 │  │  │         ├── Control Sync direction with (SYNC_REn) Pin    │            │
 │  │  │         ├── Pass the System Sync clock out  (sync out)    │            │
@@ -157,12 +158,12 @@ A **PC-based USB Digital Storage Oscilloscope (DSO) and Arbitrary Waveform Gener
 
 ### 3.2 Clock Architecture (Prototype 2)
 
-| Clock        | Frequency               | Source                 | Consumers                                                   |
-| ------------ | ----------------------- | ---------------------- | ----------------------------------------------------------- |
-| `sys_clk_p`  | 100 MHz (board crystal) | PCB crystal oscillator | MMCM input                                                  |
-| `clk_100mhz` | 100 MHz                 | MMCM output            | FX3 PCLK, Bridge FSM, DAC FIFO write side                   |
-| `clk_80mhz`  | 80 MHz                  | MMCM output            | ADC 1 & 2 encode clocks (A & B), ADC reader, ADC FIFO write |
-| `clk_100mhz` | 100 MHz                 | MMCM output            | AWG DAC clock, DAC Right Clock, DAC write, AWG FIFO Read    |
+| Clock            | Frequency               | Source                 | Consumers                                                   |
+| ---------------- | ----------------------- | ---------------------- | ----------------------------------------------------------- |
+| `sys_clk_p`      | 100 MHz (board crystal) | PCB crystal oscillator | MMCM input                                                  |
+| `clk_FX3_100mhz` | 100 MHz                 | MMCM output            | FX3 PCLK, Bridge FSM, DAC FIFO write side                   |
+| `clk_ADC_80mhz`  | 80 MHz                  | MMCM output            | ADC 1 & 2 encode clocks (A & B), ADC reader, ADC FIFO write |
+| `clk_AWG_100mhz` | 100 MHz                 | MMCM output            | AWG DAC clock, DAC Right Clock, DAC write, AWG FIFO Read    |
 
 All clock forwarding to external pins uses **ODDR** primitives (clean, glitch-free).
 
@@ -183,18 +184,18 @@ All clock forwarding to external pins uses **ODDR** primitives (clean, glitch-fr
 
 **What exists on the Prototype 2 board:**
 
-| Component               | Part                                      | Qty in P1             | Interface          | Controller |
-| ----------------------- | ----------------------------------------- | --------------------- | ------------------ | ---------- |
-| ADC                     | **[[11_ADC_Subsystem\|AD9288]]**          | 2 (dual channel)      | 8-bit parallel × 2 | FPGA       |
-| DAC (AWG)               | **[[12_DAC_AWG_Subsystem\|DAC908E_2K5]]** | 1 (single channel)    | 8-bit parallel     | FPGA       |
-| PGA                     | **[[13_Digital_Amplifier\|LMH6518]]**     | 4 (1 per ADC channel) | SPI                | FPGA       |
-| Offset DAC (Scope)      | **[[14_Analog_Offset_DAC\|MCP4728]]**     | 1 (4 Channels)        | I2C                | FPGA       |
-| Offset DAC (AWG)        | **[[16_AWG_Fine_Offset_Digital_Pot\|MCP4725]]**        | 1 (single Channels)   | I2C                | FPGA       |
-| Sync Transceiver        | **[[17_Sync_Interface\|FIN1019MTCX]]**    | 1                     | GPIO               | FPGA       |
-| AC/DC Coupling Mux      | TMUX4053                                  | Per channel           | GPIO               | FX3        |
-| TERM "Impedance" Relays | Present                                   | Per channel           | GPIO               | FPGA       |
-| 50x Attenuator Relays   | Present                                   | Per channel           | GPIO               | FPGA       |
-| Channel state LEDs      | Present                                   | Per channel           | GPIO               | FX3        |
+| Component               | Part                                            | Qty in P2             | Interface          | Controller |
+| ----------------------- | ----------------------------------------------- | --------------------- | ------------------ | ---------- |
+| ADC                     | **[[11_ADC_Subsystem\|AD9288]]**                | 2 (dual channel)      | 8-bit parallel × 2 | FPGA       |
+| DAC (AWG)               | **[[12_DAC_AWG_Subsystem\|DAC908E_2K5]]**       | 1 (single channel)    | 8-bit parallel     | FPGA       |
+| PGA                     | **[[13_Digital_Amplifier\|LMH6518]]**           | 4 (1 per ADC channel) | SPI                | FPGA       |
+| Offset DAC (Scope)      | **[[14_Analog_Offset_DAC\|MCP4728]]**           | 1 (4 Channels)        | I2C                | FPGA       |
+| Offset DAC (AWG)        | **[[16_AWG_Fine_Offset_Digital_Pot\|MCP4725]]** | 1 (single Channels)   | I2C                | FPGA       |
+| Sync Transceiver        | **[[17_Sync_Interface\|FIN1019MTCX]]**          | 1                     | GPIO               | FPGA       |
+| AC/DC Coupling Mux      | TMUX4053                                        | Per channel           | GPIO               | FX3        |
+| TERM "Impedance" Relays | Present                                         | Per channel           | GPIO               | FPGA       |
+| 50x Attenuator Relays   | Present                                         | Per channel           | GPIO               | FPGA       |
+| Channel state LEDs      | Present                                         | Per channel           | GPIO               | FX3        |
 
 ### 4.2 FPGA Layer (Verilog — Vivado)
 

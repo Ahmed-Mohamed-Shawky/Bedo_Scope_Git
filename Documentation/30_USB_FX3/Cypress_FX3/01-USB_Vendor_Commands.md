@@ -43,9 +43,19 @@ Drives the Enable pins for the analog to digital converters and arbitrary wavefo
 
 | Endpoint Target     | Macro Name    | FX3 GPIO | Physical Pin | Active-Low Logic |
 | :------------------ | :------------ | :------: | :----------: | :--------------- |
-| **ADC 1** (EP 0x81) | `ADC1_EN_PIN` |   `22`   |      G6      | `0V` = Enabled   |
-| **ADC 2** (EP 0x82) | `ADC2_EN_PIN` |   `23`   |      K6      | `0V` = Enabled   |
-| **AWG** (EP 0x03)   | `AWG_EN_PIN`  |   `25`   |      G5      | `0V` = Enabled   |
+| **ADC 1** (EP 0x81) | `ADC1_EN_Pin` |   `22`   |      G6      | `0V` = Enabled   |
+| **ADC 2** (EP 0x82) | `ADC2_EN_Pin` |   `23`   |      K6      | `0V` = Enabled   |
+| **AWG** (EP 0x03)   | `AWG_EN_Pin`  |   `25`   |      G5      | `0V` = Enabled   |
+
+### Power Enable Control
+Drives the Enable pins for the analog channels power.
+
+| Function                    | Macro Name   | FX3 GPIO | Physical Pin |
+| :-------------------------- | :----------- | :------: | :----------: |
+| 5v Power Good Flag ->FX3    | `FE_PG_Pin`  |   `47`   |      E1      |
+| 5v Power Enable <- FX3      | `FE_EN_Pin`  |   `49`   |      E4      |
+| 3.3v ACQ Power Enable <-FX3 | `ACQ_EN_Pin` |   `57`   |      C4      |
+
 
 
 ---
@@ -69,7 +79,6 @@ All commands utilize the standard USB Setup Packet fields to parse instructions:
 | CH 4 | `Ch4_Windex` | `4` |
 
 ---
-
 ### Command 1: LED State Control
 Used to toggle the indicator LEDs for active channels.
 
@@ -89,7 +98,25 @@ ctrl_ep.Value   = 1
 ```
 
 ---
+### Command 2: AC/DC Coupling Control
+Used to toggle the AC/DC Coupling relays for Analog channels.
 
+* **Command Macro:** `VND_CMD_Chx_AC_DC_Coupling`
+* **`bRequest` Value:** `0x5A`
+
+**State Definitions (`wValue`):**
+* `0` (`AC_Coupling`): Drives the corresponding GPIO **LOW**.
+* `1` (`DC_Coupling`): Drives the corresponding GPIO **HIGH**.
+
+**Implementation Example (Python/PyUSB):**
+```python
+# Turn ON DC_Coupling
+ctrl_ep.ReqCode = 0x5A
+ctrl_ep.Index   = 2        ## CH3 
+ctrl_ep.Value   = 1
+```
+
+---
 ### Command 3: Endpoint Enable Control
 Used to enable or disable the data flow for the ADCs and the AWG.
 
@@ -110,6 +137,28 @@ These pins are hardware **Active-Low**, meaning the physical pin is pulled LOW t
 ```python
 # Enable ADC 1
 ctrl_ep.ReqCode = 0xA6
+ctrl_ep.Index   = 0
+ctrl_ep.Value   = 1
+```
+
+---
+### Command 4: Power Enable Control
+Used to enable or disable the analog channels Power.
+
+* **Command Macro:** `VND_CMD_Power_Enable`
+* **`bRequest` Value:** `0xAA`
+
+**Target Endpoint (`wIndex`):**
+* `0`: All Power Control
+
+**State Definitions (`wValue`):**
+* `0` (Disable): Instructs FX3 to disable the HW Power (Drives GPIO to **0V**).
+* `1` (Enable): Instructs FX3 to enable the HW Power (Drives GPIO to **3.3V**).
+
+**Implementation Example (Python/PyUSB):**
+```python
+# Enable HardWare Power
+ctrl_ep.ReqCode = 0xAA
 ctrl_ep.Index   = 0
 ctrl_ep.Value   = 1
 ```

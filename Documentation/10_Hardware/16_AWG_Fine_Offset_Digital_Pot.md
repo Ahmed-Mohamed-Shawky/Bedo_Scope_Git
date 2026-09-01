@@ -1,47 +1,48 @@
 ---
-component: Offset DAC (AWG)
-part_number: MCP4725T-E/UN
+component: Fine Offset Digital Pot (AWG)
+part_number: MCP4452-104E
 manufacturer: Microchip Technology
-resolution: 12-bit
+resolution: 8-bit (257 Taps)
 interface: I2C
-channels: 1
-datasheet: "[[MCP4725.pdf]]"
+channels: 4 (Quad)
+datasheet: "[[MCP4452.pdf]]"
 tags:
   - hardware
-  - dac
+  - digital-pot
   - offset
   - awg
 aliases:
-  - AWG Offset DAC
-  - MCP4725
+  - AWG Fine Offset Pot
+  - MCP4452
 ---
-# AWG Offset DAC Subsystem
+# AWG Fine Offset Digital Pot Subsystem
 
 > [!summary] Overview
-> The AWG Offset DAC subsystem utilizes the **MCP4725**, a single-channel 12-bit Voltage Output DAC with non-volatile memory and an I2C interface. It is used to control the analog vertical DC offset for the Arbitrary Waveform Generator (AWG) output.
+> The AWG Fine Offset subsystem utilizes the **MCP4452-104E**, a Quad 8-bit (257 Taps) Digital Potentiometer with non-volatile memory and an I2C interface. It is used to provide fine tuning of the analog vertical DC offset for the Arbitrary Waveform Generator (AWG) channel, complementing the coarse offset provided by the DAC.
 
 ## Architecture and Control
-- **Hardware Configuration:** A single MCP4725 chip serving the AWG output channel.
+- **Hardware Configuration:** The MCP4452 is a quad digital potentiometer (100k Ohm). One of its channels is dedicated to the AWG output circuitry to provide precise, high-resolution fine offset tuning.
 - **Control Interface:** I2C Bus controlled directly by the FPGA.
-- **Functionality:** The analog output voltage from the MCP4725 provides the precise DC offset level, working in conjunction with the high-speed DAC908E/2K5 ([[12_DAC_AWG_Subsystem]]) to shift the baseline of the generated analog waveform.
+- **Functionality:** The digital potentiometer acts as a programmable voltage divider or rheostat in the offset control path, allowing micro-adjustments to the baseline of the generated analog waveform to calibrate out offsets and improve accuracy.
 
 ## Pin Connections & Functions
 
-The MCP4725 is a single-channel 12-bit I2C DAC. Below are the critical pin functions and how they connect in the BEDO-Scope architecture:
+The MCP4452 is an I2C Quad Digital Potentiometer. Below are the critical pin functions for its integration in the BEDO-Scope architecture:
 
 | Pin Name | Pin Type | Function / Hardware Connection |
 | :--- | :--- | :--- |
 | **SCL** | Digital Input | I2C Serial Clock. Driven by the FPGA I2C controller. |
 | **SDA** | Digital I/O | I2C Serial Data. Bidirectional bus connected to the FPGA I2C controller. |
-| **VOUT** | Analog Output | Single voltage output. Connects to the offset control circuitry for the DAC908. |
-| **A0** | Digital Input | I2C Address selection pin. Allows configuration of the I2C address. |
+| **P0W - P3W** | Analog I/O | Wiper terminals for the internal potentiometers. Used to fine-tune the offset voltage. |
+| **A0, A1** | Digital Input | I2C Address selection pins. |
 
 ## Datasheet References
 
-The official datasheet is linked here: ![[MCP4725.pdf]]
+The official datasheet is linked here: ![[MCP4452.pdf]]
 - *Key Pages to Note:*
-  - **I2C Serial Interface:** See I2C Serial Interface section for addressing.
-  - **Command Structure:** See write command structure for updating DAC register and EEPROM.
+  - **I2C Serial Interface:** See the I2C interface section for addressing details.
+  - **Command Structure:** See the write/read command structures for updating wiper registers.
+  - **Memory Organization:** Information on non-volatile (EEPROM) vs volatile wiper registers.
 
 ---
 **Parent Link:** [[10_Hardware_Overview]]

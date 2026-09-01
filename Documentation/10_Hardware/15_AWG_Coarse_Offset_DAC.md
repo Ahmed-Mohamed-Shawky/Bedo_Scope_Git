@@ -12,7 +12,7 @@ tags:
   - offset
   - awg
 aliases:
-  - AWG Offset DAC
+  - AWG Coarse Offset DAC
   - MCP4725
 ---
 # AWG Offset DAC Subsystem
