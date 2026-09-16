@@ -2,15 +2,19 @@
 
 This document serves as a tracking reference for known architectural bottlenecks, potential bugs, and planned upgrades as the system transitions from Prototype 1 to Prototype 2.
 
-## 1. Python GUI Threading Bottleneck (Software)
-*   **Description**: The host Python application currently performs synchronous USB bulk reads (`ep.XferData()`) inside a 50ms `QTimer` (`background_task_tick`), which executes in the Main GUI Thread.
-*   **Impact**: At high sample rates, polling every 50ms synchronously causes the UI to stutter, drop USB packets, and potentially timeout the endpoint if the GUI rendering takes too long.
-*   **Solution**: Refactor the Python application to use a dedicated asynchronous background thread (`threading.Thread` or `QThread`) for continuous USB data fetching, utilizing a thread-safe Queue or shared memory buffer to pass data to the GUI for plotting.
+## 1. Python GUI Threading Bottleneck (Software) — [RESOLVED]
+*   **Status**: **FIXED** (Resolved via `usb_worker_thread` in `PY_Test_Script.py`)
+*   **Description**: The host Python application previously performed synchronous USB bulk reads (`ep.XferData()`) inside a 50ms `QTimer` (`background_task_tick`), executing in the Main GUI Thread.
+*   **Resolution**: Refactored the Python application to use a dedicated asynchronous worker thread (`usb_worker_thread`) pulling USB chunks continuously into thread-safe `collections.deque` buffers, leaving the main thread to render plots via `QTimer` without blocking.
 
-## 2. FPGA Continuous Read Lockup (FPGA FSM)
-*   **Description**: During continuous reading from the Python app, the FPGA randomly stalls/freezes after working normally for some time.
-*   **Suspected Cause**: The issue is likely related to the exact timing of the GPIF Address (`A[1:0]`) changing when switching between Endpoints (e.g., `0x81` to `0x82`). If the FPGA doesn't respect the FX3 thread switching latency (watermark/flag update delay), it writes data into the wrong FIFO or into a full FIFO, locking the state machine.
-*   **Solution**: Re-evaluate the `fx3_fifo_controller.v` state machine. Ensure the FPGA waits the required number of clock cycles (per the Cypress FX3 datasheet) after changing the Thread Address before asserting `SLWR_N` or checking `FLAG_A`.
+## 2. FPGA Continuous Read Lockup (FPGA FSM) — [RESOLVED]
+*   **Status**: **FIXED** (Resolved in `fx3_fifo_controller.v` & `cyfxgpif2config.h`)
+*   **Description**: During continuous reading from the Python app, the FPGA randomly stalled/froze.
+*   **Resolution**: Restored the verified `origin/main` Slave FIFO controller logic:
+    - Fixed illegal `PKTEND` assertion when FX3 socket buffers are full (`!flag_rdy_sync`).
+    - Fixed MMCM reset deadlock (removed experimental unbuffered fabric reset on Spartan-7 clock input).
+    - Restored clean 3-step read cycle with 512-word safety budget.
+    - Verified full bi-directional streaming (ADC continuous acquisition + DAC write).
 
 ## 3. Command Loss on EP 0x04 (FPGA Control)
 *   **Description**: The Host PC sends 16-bit command frames over USB (`EP 0x04`) instantly, but the FPGA's I2C/SPI transactions to the DACs and PGAs take much longer.

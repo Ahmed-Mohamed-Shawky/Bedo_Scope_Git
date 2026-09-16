@@ -193,11 +193,80 @@ def configure_fpga(device, bin_path):
         return False
 
 
-def generate_16bit_awg_wave(num_samples=4096, cycles=1):
+def generate_16bit_awg_wave(num_samples=4096, cycles=1, phase_deg=90.0):
     t = np.linspace(0, 2 * np.pi * cycles, num_samples, endpoint=False)
-    sine_wave = (127.5 * np.sin(t) + 127.5).astype(np.uint16)
-    cosine_wave = (127.5 * np.cos(t) + 127.5).astype(np.uint16)
-    return (cosine_wave << 8) | sine_wave
+    phase_rad = np.deg2rad(phase_deg)
+    sine_ch1 = (127.5 * np.sin(t) + 127.5).astype(np.uint16)
+    sine_ch2 = (127.5 * np.sin(t + phase_rad) + 127.5).astype(np.uint16)
+    return (sine_ch2 << 8) | sine_ch1
+
+
+def format_frequency(freq_hz):
+    if freq_hz is None:
+        return "---"
+    if freq_hz >= 1e6:
+        return f"{freq_hz / 1e6:.3f} MHz"
+    elif freq_hz >= 1e3:
+        return f"{freq_hz / 1e3:.2f} kHz"
+    else:
+        return f"{freq_hz:.1f} Hz"
+
+
+def calculate_signal_frequency(data, sample_rate=50e6):
+    """
+    Calculate fundamental frequency of a digitized waveform at sample_rate (50 MSPS).
+    Uses hysteresis zero-crossing detection with linear sub-sample interpolation.
+    """
+    if data is None or len(data) < 16:
+        return None
+    
+    valid_data = data[~np.isnan(data)]
+    if len(valid_data) < 32:
+        return None
+    
+    v_min = float(np.min(valid_data))
+    v_max = float(np.max(valid_data))
+    v_pp = v_max - v_min
+    if v_pp < 8.0:  # Below 8 LSBs is treated as DC or noise
+        return None
+    
+    v_mid = (v_min + v_max) / 2.0
+    hysteresis = max(2.0, 0.08 * v_pp)
+    
+    dt = 1.0 / sample_rate
+    crossings = []
+    
+    state = 1 if valid_data[0] >= v_mid else 0
+    for i in range(len(valid_data) - 1):
+        y0 = valid_data[i]
+        y1 = valid_data[i + 1]
+        
+        if state == 0 and y1 >= (v_mid + hysteresis):
+            if y1 != y0:
+                fraction = (v_mid - y0) / (y1 - y0)
+                t_cross = (i + fraction) * dt
+                crossings.append(t_cross)
+            state = 1
+        elif state == 1 and y1 <= (v_mid - hysteresis):
+            state = 0
+            
+    if len(crossings) < 2:
+        return None
+        
+    periods = np.diff(crossings)
+    median_period = np.median(periods)
+    if median_period <= 0:
+        return None
+        
+    valid_periods = periods[np.abs(periods - median_period) < 0.35 * median_period]
+    if len(valid_periods) == 0:
+        valid_periods = periods
+        
+    avg_period = np.mean(valid_periods)
+    if avg_period <= 0:
+        return None
+        
+    return 1.0 / avg_period
 
 # ==============================================================================
 # Vendor Control Commands
@@ -257,6 +326,14 @@ class DaqGui(QtWidgets.QMainWindow):
         self.dac_buffer_size = 4096
         self.bytes_to_read_total = self.samples_per_adc * 2
         
+        # Sampling rates and time axes
+        self.adc_sample_rate = 50e6  # 50 MSPS (20 ns per sample from MMCM clk_50mhz)
+        self.dac_sample_rate = 50e6  # 50 MSPS (20 ns per sample pipelined back to host)
+        self.t_adc = np.arange(self.samples_per_adc) / self.adc_sample_rate
+        self.t_dac = np.arange(self.dac_buffer_size) / self.dac_sample_rate
+        self.x_adc = self.t_adc
+        self.x_dac = self.t_dac
+        
         self.state = {
             'device': initial_device,
             'ep_dict': {},
@@ -269,7 +346,7 @@ class DaqGui(QtWidgets.QMainWindow):
             'recovering': False,
             'recovery_msg': "",
             'new_device': None,
-            'current_dac_wave': generate_16bit_awg_wave(self.dac_buffer_size, cycles=1),
+            'current_dac_wave': generate_16bit_awg_wave(self.dac_buffer_size, cycles=1, phase_deg=90.0),
             'lock': threading.Lock(),
             'worker_active': False,
             'stop_worker_event': threading.Event(),
@@ -289,10 +366,6 @@ class DaqGui(QtWidgets.QMainWindow):
             'dc_couple_3': False,
             'dc_couple_4': False
         }
-
-        # Arrays for plots
-        self.x_adc = np.arange(self.samples_per_adc)
-        self.x_dac = np.arange(self.dac_buffer_size)
         
         self.init_ui()
         self.bind_endpoints()
@@ -407,14 +480,46 @@ class DaqGui(QtWidgets.QMainWindow):
         dac_layout = QtWidgets.QVBoxLayout(self.dac_controls)
         dac_layout.setContentsMargins(0, 0, 0, 0)
         
-        dac_layout.addWidget(QtWidgets.QLabel("<b>DAC Frequency Cycles</b>"))
+        dac_layout.addWidget(QtWidgets.QLabel("<b>DAC Wave Frequency</b>"))
+        self.lbl_freq = QtWidgets.QLabel("Cycles: 1 (~244.1 Hz)")
+        dac_layout.addWidget(self.lbl_freq)
         self.slider_freq = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.slider_freq.setMinimum(1)
         self.slider_freq.setMaximum(50)
         self.slider_freq.setValue(1)
-        self.slider_freq.valueChanged.connect(self.update_dac_preview)
+        self.slider_freq.valueChanged.connect(self.on_dac_param_changed)
         dac_layout.addWidget(self.slider_freq)
         
+        dac_layout.addSpacing(6)
+        dac_layout.addWidget(QtWidgets.QLabel("<b>DAC Phase Difference (°):</b>"))
+        phase_row = QtWidgets.QHBoxLayout()
+        self.slider_phase = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.slider_phase.setMinimum(0)
+        self.slider_phase.setMaximum(360)
+        self.slider_phase.setValue(90)
+        self.slider_phase.valueChanged.connect(self.on_phase_slider_changed)
+        phase_row.addWidget(self.slider_phase, stretch=2)
+        
+        self.spin_phase = QtWidgets.QDoubleSpinBox()
+        self.spin_phase.setRange(0.0, 360.0)
+        self.spin_phase.setSingleStep(5.0)
+        self.spin_phase.setDecimals(1)
+        self.spin_phase.setSuffix("°")
+        self.spin_phase.setValue(90.0)
+        self.spin_phase.valueChanged.connect(self.on_phase_spin_changed)
+        phase_row.addWidget(self.spin_phase, stretch=1)
+        dac_layout.addLayout(phase_row)
+        
+        # Preset buttons for Phase
+        preset_layout = QtWidgets.QHBoxLayout()
+        for p_val in [0, 90, 180, 270]:
+            btn = QtWidgets.QPushButton(f"{p_val}°")
+            btn.setStyleSheet("padding: 2px 4px; font-size: 11px;")
+            btn.clicked.connect(lambda checked, val=p_val: self.set_preset_phase(val))
+            preset_layout.addWidget(btn)
+        dac_layout.addLayout(preset_layout)
+        
+        dac_layout.addSpacing(6)
         self.btn_send_dac = QtWidgets.QPushButton("Send One-Shot DAC")
         self.btn_send_dac.setStyleSheet("background-color: lightblue; color: black;")
         self.btn_send_dac.clicked.connect(self.on_send_dac_clicked)
@@ -428,39 +533,151 @@ class DaqGui(QtWidgets.QMainWindow):
         plot_layout = QtWidgets.QVBoxLayout()
         pg.setConfigOptions(antialias=True)
         
+        # Horizontal Timebase Controls (Oscilloscope Time / Div)
+        timebase_group = QtWidgets.QGroupBox("Horizontal Timebase (ADC: 50 MSPS / 20 ns per sample | Total Window: 81.92 µs)")
+        timebase_layout = QtWidgets.QHBoxLayout(timebase_group)
+        timebase_layout.setContentsMargins(8, 4, 8, 4)
+        
+        timebase_layout.addWidget(QtWidgets.QLabel("<b>Time / Div:</b>"))
+        self.combo_time_div = QtWidgets.QComboBox()
+        self.time_div_options = [
+            ("50 ns / div  (500 ns window)", 50e-9),
+            ("100 ns / div (1.0 µs window)", 100e-9),
+            ("200 ns / div (2.0 µs window)", 200e-9),
+            ("500 ns / div (5.0 µs window)", 500e-9),
+            ("1 µs / div   (10.0 µs window)", 1e-6),
+            ("2 µs / div   (20.0 µs window)", 2e-6),
+            ("5 µs / div   (50.0 µs window)", 5e-6),
+            ("8.192 µs/div (Full 81.92 µs)", 8.192e-6),
+        ]
+        for label, val in self.time_div_options:
+            self.combo_time_div.addItem(label, val)
+        
+        # Default to Full Buffer
+        self.combo_time_div.setCurrentIndex(len(self.time_div_options) - 1)
+        self.combo_time_div.currentIndexChanged.connect(self.on_time_div_changed)
+        timebase_layout.addWidget(self.combo_time_div)
+        
+        timebase_layout.addSpacing(15)
+        
+        timebase_layout.addWidget(QtWidgets.QLabel("<b>Pan Offset:</b>"))
+        self.slider_hpos = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.slider_hpos.setMinimum(0)
+        self.slider_hpos.setMaximum(1000)
+        self.slider_hpos.setValue(0)
+        self.slider_hpos.setEnabled(False)
+        self.slider_hpos.valueChanged.connect(self.on_hpos_changed)
+        timebase_layout.addWidget(self.slider_hpos, stretch=1)
+        
+        self.lbl_hpos = QtWidgets.QLabel("0.00 µs")
+        self.lbl_hpos.setMinimumWidth(65)
+        timebase_layout.addWidget(self.lbl_hpos)
+        
+        self.btn_fit_all = QtWidgets.QPushButton("Reset / Fit All")
+        self.btn_fit_all.clicked.connect(self.on_fit_all_clicked)
+        timebase_layout.addWidget(self.btn_fit_all)
+        
+        plot_layout.addWidget(timebase_group)
+        
+        # Live Signal Measurements & Rollers Toolbar
+        meas_group = QtWidgets.QGroupBox("Live Signal Measurements & Rollers (Cursors)")
+        meas_layout = QtWidgets.QHBoxLayout(meas_group)
+        meas_layout.setContentsMargins(8, 4, 8, 4)
+        
+        self.cb_enable_rollers = QtWidgets.QCheckBox("Enable Rollers")
+        self.cb_enable_rollers.setChecked(False)
+        self.cb_enable_rollers.stateChanged.connect(self.on_rollers_toggled)
+        meas_layout.addWidget(self.cb_enable_rollers)
+        
+        meas_layout.addSpacing(15)
+        
+        # Auto Frequency labels
+        self.auto_freq_widget = QtWidgets.QWidget()
+        auto_layout = QtWidgets.QHBoxLayout(self.auto_freq_widget)
+        auto_layout.setContentsMargins(0, 0, 0, 0)
+        auto_layout.addWidget(QtWidgets.QLabel("<b>Auto Freq:</b>"))
+        
+        self.lbl_freq_81_L = QtWidgets.QLabel("CH1: ---")
+        self.lbl_freq_81_L.setStyleSheet("color: #1f77b4; font-weight: bold; padding: 0 4px;")
+        self.lbl_freq_81_U = QtWidgets.QLabel("CH2: ---")
+        self.lbl_freq_81_U.setStyleSheet("color: #ff7f0e; font-weight: bold; padding: 0 4px;")
+        self.lbl_freq_82_L = QtWidgets.QLabel("CH3: ---")
+        self.lbl_freq_82_L.setStyleSheet("color: #2ca02c; font-weight: bold; padding: 0 4px;")
+        self.lbl_freq_82_U = QtWidgets.QLabel("CH4: ---")
+        self.lbl_freq_82_U.setStyleSheet("color: #d62728; font-weight: bold; padding: 0 4px;")
+        
+        auto_layout.addWidget(self.lbl_freq_81_L)
+        auto_layout.addWidget(self.lbl_freq_81_U)
+        auto_layout.addWidget(self.lbl_freq_82_L)
+        auto_layout.addWidget(self.lbl_freq_82_U)
+        meas_layout.addWidget(self.auto_freq_widget)
+        
+        meas_layout.addSpacing(15)
+        
+        # Roller Readout
+        self.lbl_roller_readout = QtWidgets.QLabel("R1: 25.00 µs | R2: 55.00 µs | Δt: 30.00 µs | Freq: 33.33 kHz")
+        self.lbl_roller_readout.setStyleSheet("background-color: #2b2b2b; color: #ffeb3b; font-weight: bold; padding: 3px 8px; border-radius: 4px;")
+        self.lbl_roller_readout.setVisible(False)
+        meas_layout.addWidget(self.lbl_roller_readout)
+        
+        meas_layout.addStretch()
+        plot_layout.addWidget(meas_group)
+        
         # ADC Plot
-        self.adc_plot = pg.PlotWidget(title="ADC Input Stream (IN Endpoints)")
+        self.adc_plot = pg.PlotWidget(title="ADC Input Stream (50 MSPS)")
         self.adc_plot.showGrid(x=True, y=True, alpha=0.6)
         self.adc_plot.setYRange(0, 256)
         self.adc_plot.setMouseEnabled(x=True, y=False)
+        self.adc_plot.setLabel('bottom', 'Time', units='s')
+        self.adc_plot.setLabel('left', 'ADC Raw Code (0-255)')
         self.adc_plot.addLegend(offset=(10, 10))
         
-        self.line_81_L = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#1f77b4', width=2), name="EP 0x81 (Lower 8-bit)")
-        self.line_81_U = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#ff7f0e', width=2), name="EP 0x81 (Upper 8-bit)")
-        self.line_82_L = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#2ca02c', width=2), name="EP 0x82 (Lower 8-bit)")
-        self.line_82_U = self.adc_plot.plot(self.x_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#d62728', width=2), name="EP 0x82 (Upper 8-bit)")
+        self.line_81_L = self.adc_plot.plot(self.t_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#1f77b4', width=2), name="EP 0x81 (Lower 8-bit)")
+        self.line_81_U = self.adc_plot.plot(self.t_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#ff7f0e', width=2), name="EP 0x81 (Upper 8-bit)")
+        self.line_82_L = self.adc_plot.plot(self.t_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#2ca02c', width=2), name="EP 0x82 (Lower 8-bit)")
+        self.line_82_U = self.adc_plot.plot(self.t_adc, np.zeros(self.samples_per_adc), pen=pg.mkPen('#d62728', width=2), name="EP 0x82 (Upper 8-bit)")
+        
+        # Oscilloscope Rollers (Vertical InfiniteLines)
+        self.roller1 = pg.InfiniteLine(
+            pos=25e-6, angle=90, movable=True,
+            pen=pg.mkPen('#ffeb3b', width=2, style=QtCore.Qt.DashLine),
+            label='R1', labelOpts={'position': 0.95, 'color': '#ffeb3b', 'fill': (30, 30, 30, 180)}
+        )
+        self.roller2 = pg.InfiniteLine(
+            pos=55e-6, angle=90, movable=True,
+            pen=pg.mkPen('#00e5ff', width=2, style=QtCore.Qt.DashLine),
+            label='R2', labelOpts={'position': 0.90, 'color': '#00e5ff', 'fill': (30, 30, 30, 180)}
+        )
+        self.roller1.sigPositionChanged.connect(self.update_roller_measurements)
+        self.roller2.sigPositionChanged.connect(self.update_roller_measurements)
+        self.roller1.setVisible(False)
+        self.roller2.setVisible(False)
+        self.adc_plot.addItem(self.roller1)
+        self.adc_plot.addItem(self.roller2)
         
         plot_layout.addWidget(self.adc_plot)
         
         # DAC Plot
-        self.dac_plot = pg.PlotWidget(title="DAC Output Buffer Preview (OUT Endpoint 0x03)")
+        self.dac_plot = pg.PlotWidget(title="DAC Output Buffer Preview (50 MSPS / 81.92 µs)")
         self.dac_plot.showGrid(x=True, y=True, alpha=0.6)
         self.dac_plot.setYRange(-10, 270)
         self.dac_plot.setMouseEnabled(x=True, y=False)
-        self.dac_plot.setLabel('bottom', 'Sample Number')
+        self.dac_plot.setLabel('bottom', 'Time', units='s')
         self.dac_plot.setLabel('left', 'Amplitude (0-255)')
         self.dac_plot.addLegend(offset=(10, 10))
         
         init_dac_L = self.state['current_dac_wave'] & 0x00FF
         init_dac_U = self.state['current_dac_wave'] >> 8
-        self.line_dac_L = self.dac_plot.plot(self.x_dac, init_dac_L, pen=pg.mkPen('#9467bd', width=2), name="DAC Sine (Lower 8-bit)")
-        self.line_dac_U = self.dac_plot.plot(self.x_dac, init_dac_U, pen=pg.mkPen('#e377c2', width=2), name="DAC Cosine (Upper 8-bit)")
+        self.line_dac_L = self.dac_plot.plot(self.t_dac, init_dac_L, pen=pg.mkPen('#9467bd', width=2), name="DAC Ch 1 (Lower 8-bit)")
+        self.line_dac_U = self.dac_plot.plot(self.t_dac, init_dac_U, pen=pg.mkPen('#e377c2', width=2), name="DAC Ch 2 (Upper 8-bit)")
         
         plot_layout.addWidget(self.dac_plot)
         
         main_layout.addLayout(plot_layout, stretch=4)
         
         self.update_plot_visibility()
+        self.apply_time_window()
+        self.on_dac_param_changed()
         
         # Send initial endpoints state
         self.update_active_endpoints()
@@ -588,11 +805,119 @@ class DaqGui(QtWidgets.QMainWindow):
         self.line_82_L.setVisible(self.cb_vis_82_L.isChecked())
         self.line_82_U.setVisible(self.cb_vis_82_U.isChecked())
         self.sync_leds_with_channels()
+        if not self.cb_vis_81_L.isChecked(): self.lbl_freq_81_L.setText("CH1: ---")
+        if not self.cb_vis_81_U.isChecked(): self.lbl_freq_81_U.setText("CH2: ---")
+        if not self.cb_vis_82_L.isChecked(): self.lbl_freq_82_L.setText("CH3: ---")
+        if not self.cb_vis_82_U.isChecked(): self.lbl_freq_82_U.setText("CH4: ---")
 
-    def update_dac_preview(self, val):
-        self.state['current_dac_wave'] = generate_16bit_awg_wave(self.dac_buffer_size, val)
-        self.line_dac_L.setData(self.x_dac, self.state['current_dac_wave'] & 0x00FF)
-        self.line_dac_U.setData(self.x_dac, self.state['current_dac_wave'] >> 8)
+    def on_time_div_changed(self, idx):
+        self.apply_time_window()
+
+    def on_hpos_changed(self, val):
+        self.apply_time_window()
+
+    def on_fit_all_clicked(self):
+        self.combo_time_div.setCurrentIndex(len(self.time_div_options) - 1)
+        self.slider_hpos.setValue(0)
+        self.apply_time_window()
+
+    def apply_time_window(self):
+        time_per_div = self.combo_time_div.currentData()
+        if time_per_div is None:
+            return
+        window_width = 10.0 * time_per_div  # 10 divisions standard
+        total_time = self.samples_per_adc / self.adc_sample_rate  # 81.92 µs
+
+        if window_width >= total_time:
+            self.slider_hpos.setEnabled(False)
+            self.slider_hpos.setValue(0)
+            self.lbl_hpos.setText("0.00 µs")
+            self.adc_plot.setXRange(0, total_time, padding=0.01)
+        else:
+            self.slider_hpos.setEnabled(True)
+            max_offset = total_time - window_width
+            offset_fraction = self.slider_hpos.value() / 1000.0
+            offset = offset_fraction * max_offset
+            self.lbl_hpos.setText(f"{offset * 1e6:.2f} µs")
+            self.adc_plot.setXRange(offset, offset + window_width, padding=0)
+
+    def on_phase_slider_changed(self, val):
+        self.spin_phase.blockSignals(True)
+        self.spin_phase.setValue(float(val))
+        self.spin_phase.blockSignals(False)
+        self.on_dac_param_changed()
+
+    def on_phase_spin_changed(self, val):
+        self.slider_phase.blockSignals(True)
+        self.slider_phase.setValue(int(round(val)))
+        self.slider_phase.blockSignals(False)
+        self.on_dac_param_changed()
+
+    def set_preset_phase(self, val):
+        self.spin_phase.setValue(float(val))
+
+    def on_dac_param_changed(self):
+        cycles = self.slider_freq.value()
+        phase = self.spin_phase.value()
+        approx_freq = (cycles / float(self.dac_buffer_size)) * self.dac_sample_rate
+        self.lbl_freq.setText(f"Cycles: {cycles} ({format_frequency(approx_freq)})")
+        
+        self.state['current_dac_wave'] = generate_16bit_awg_wave(self.dac_buffer_size, cycles, phase)
+        init_dac_L = self.state['current_dac_wave'] & 0x00FF
+        init_dac_U = self.state['current_dac_wave'] >> 8
+        self.line_dac_L.setData(self.t_dac, init_dac_L)
+        self.line_dac_U.setData(self.t_dac, init_dac_U)
+
+    def update_dac_preview(self, val=None):
+        self.on_dac_param_changed()
+
+    def on_rollers_toggled(self, state):
+        enable = self.cb_enable_rollers.isChecked()
+        self.roller1.setVisible(enable)
+        self.roller2.setVisible(enable)
+        self.lbl_roller_readout.setVisible(enable)
+        if enable:
+            self.update_roller_measurements()
+
+    def update_roller_measurements(self):
+        t1 = self.roller1.value()
+        t2 = self.roller2.value()
+        dt = abs(t2 - t1)
+        freq = (1.0 / dt) if dt > 0 else None
+        
+        t1_str = f"{t1 * 1e6:.2f} µs"
+        t2_str = f"{t2 * 1e6:.2f} µs"
+        dt_str = f"{dt * 1e6:.2f} µs" if dt < 1e-3 else f"{dt * 1e3:.3f} ms"
+        freq_str = format_frequency(freq)
+        
+        self.lbl_roller_readout.setText(
+            f"<b>R1:</b> {t1_str} | <b>R2:</b> {t2_str} | <b>Δt:</b> {dt_str} | <b>Freq:</b> <span style='color: #00e5ff;'>{freq_str}</span>"
+        )
+
+    def update_auto_frequencies(self, d81_L, d81_U, d82_L, d82_U):
+        if self.cb_vis_81_L.isChecked() and d81_L is not None:
+            f = calculate_signal_frequency(d81_L, self.adc_sample_rate)
+            self.lbl_freq_81_L.setText(f"CH1: {format_frequency(f)}")
+        else:
+            self.lbl_freq_81_L.setText("CH1: ---")
+
+        if self.cb_vis_81_U.isChecked() and d81_U is not None:
+            f = calculate_signal_frequency(d81_U, self.adc_sample_rate)
+            self.lbl_freq_81_U.setText(f"CH2: {format_frequency(f)}")
+        else:
+            self.lbl_freq_81_U.setText("CH2: ---")
+
+        if self.cb_vis_82_L.isChecked() and d82_L is not None:
+            f = calculate_signal_frequency(d82_L, self.adc_sample_rate)
+            self.lbl_freq_82_L.setText(f"CH3: {format_frequency(f)}")
+        else:
+            self.lbl_freq_82_L.setText("CH3: ---")
+
+        if self.cb_vis_82_U.isChecked() and d82_U is not None:
+            f = calculate_signal_frequency(d82_U, self.adc_sample_rate)
+            self.lbl_freq_82_U.setText(f"CH4: {format_frequency(f)}")
+        else:
+            self.lbl_freq_82_U.setText("CH4: ---")
 
     def on_send_dac_clicked(self):
         with self.state['lock']:
@@ -722,10 +1047,11 @@ class DaqGui(QtWidgets.QMainWindow):
             data_82_L = self.state['data_history']['82_L'][idx] if len(self.state['data_history']['82_L']) > idx else None
             data_82_U = self.state['data_history']['82_U'][idx] if len(self.state['data_history']['82_U']) > idx else None
             
-        if data_81_L is not None: self.line_81_L.setData(self.x_adc, data_81_L)
-        if data_81_U is not None: self.line_81_U.setData(self.x_adc, data_81_U)
-        if data_82_L is not None: self.line_82_L.setData(self.x_adc, data_82_L)
-        if data_82_U is not None: self.line_82_U.setData(self.x_adc, data_82_U)
+        if data_81_L is not None: self.line_81_L.setData(self.t_adc, data_81_L)
+        if data_81_U is not None: self.line_81_U.setData(self.t_adc, data_81_U)
+        if data_82_L is not None: self.line_82_L.setData(self.t_adc, data_82_L)
+        if data_82_U is not None: self.line_82_U.setData(self.t_adc, data_82_U)
+        self.update_auto_frequencies(data_81_L, data_81_U, data_82_L, data_82_U)
 
     def on_cont_clicked(self):
         with self.state['lock']:
@@ -848,10 +1174,11 @@ class DaqGui(QtWidgets.QMainWindow):
 
         # Update plots from the latest deque elements if in continuous mode
         if self.state['continuous_mode']:
-            if data_81_L is not None: self.line_81_L.setData(self.x_adc, data_81_L)
-            if data_81_U is not None: self.line_81_U.setData(self.x_adc, data_81_U)
-            if data_82_L is not None: self.line_82_L.setData(self.x_adc, data_82_L)
-            if data_82_U is not None: self.line_82_U.setData(self.x_adc, data_82_U)
+            if data_81_L is not None: self.line_81_L.setData(self.t_adc, data_81_L)
+            if data_81_U is not None: self.line_81_U.setData(self.t_adc, data_81_U)
+            if data_82_L is not None: self.line_82_L.setData(self.t_adc, data_82_L)
+            if data_82_U is not None: self.line_82_U.setData(self.t_adc, data_82_U)
+            self.update_auto_frequencies(data_81_L, data_81_U, data_82_L, data_82_U)
         
         # Update status message label
         if status_msg and self.status_lbl.text() != status_msg:

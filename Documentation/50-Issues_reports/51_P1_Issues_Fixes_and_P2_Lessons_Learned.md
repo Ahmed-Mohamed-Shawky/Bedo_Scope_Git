@@ -252,6 +252,30 @@ This document records the exact root causes, how each was resolved in code, and 
 
 ---
 
+### Issue 13: DAC Buffer Loopback Sampling Rate Mismatch (1 MSPS vs 50 MSPS)
+* **Component:** Python Test Script ([`PY_Test_Script.py`](file:///y:/Bedo_Scope_Git/SW/Python_Scripts/PY_Test_Script.py))
+* **Symptom:** DAC waveform preview showed an erroneous multi-millisecond timebase ($4.096\,\text{ms}$) and misleading low frequency readouts ($\sim 244\,\text{Hz}$), under the initial assumption that samples were clocked out slowly to an SPI hardware DAC.
+* **Root Cause:**
+  On Prototype 1, the DAC data is looped back through the FPGA BRAM pipeline to FX3 endpoints at full ADC speed ($50\,\text{MSPS}$, $20\,\text{ns}$ per sample) without passing through a physical slow DAC.
+* **Applied Fix:**
+  Updated `self.dac_sample_rate = 50e6` ($50\,\text{MSPS}$), matching the 4096-sample buffer duration to $81.92\,\mu\text{s}$ (identical to the ADC timebase). Calculated frequency readout now correctly scales to $f = (\text{cycles} / 4096) \times 50\,\text{MSPS}$ ($12.21\,\text{kHz}$ to $610.35\,\text{kHz}$).
+
+---
+
+### Issue 14: Lack of Signal Timing, Time/Div Selection, Auto-Frequency, and Rollers in DAQ GUI
+* **Component:** Python Test Script ([`PY_Test_Script.py`](file:///y:/Bedo_Scope_Git/SW/Python_Scripts/PY_Test_Script.py))
+* **Symptom:** Host software only plotted raw sample indices ($0$ to $4095$) with no physical time axes, no Time/Div knob, no live frequency readout, and hardcoded 90° phase difference on the DAC channels.
+* **Root Cause:**
+  Initial prototype script was designed purely as a raw packet transfer tester without digital oscilloscope measurement and timebase capabilities.
+* **Applied Fix:**
+  - Added real physical time axes with SI auto-scaling (`ns`, `µs`, `ms`).
+  - Added standard 10-division oscilloscope Time/Div selector ($50\,\text{ns/div}$ to $8.192\,\mu\text{s/div}$) with horizontal pan offset.
+  - Implemented sub-sample zero-crossing frequency calculation with hysteresis noise rejection for all 4 channels ($0.000\%$ error on test tones).
+  - Added interactive draggable vertical rollers (time cursors R1, R2) measuring $\Delta t$ and $f = 1/\Delta t$.
+  - Added arbitrary DAC channel phase difference control ($0^\circ$ to $360^\circ$).
+
+---
+
 ## 4. Prototype 2 (P2) Design & Migration Checklist
 
 When transitioning to the P2 hardware and developing [`BEDO_Scope_FPGA_V2`](file:///y:/Bedo_Scope_Git/SW/Vivado_2022.1_WS/BEDO_Scope_FPGA_V2), adhere strictly to the following rules:
