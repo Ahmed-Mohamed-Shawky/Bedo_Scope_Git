@@ -32,38 +32,47 @@ module adc_reader (
     reg [7:0] ramp_up;
     reg [7:0] ramp_down;
 
+    // Recovery delay counter: Xilinx FIFO generator requires >= 60 cycles
+    // after reset deassertion before wr_en can be safely asserted
+    reg [6:0] rst_delay_cnt;
+
     always @(posedge clk_50mhz) begin
         if (!reset_n) begin
-            ramp_up      <= 8'd0;
-            ramp_down    <= 8'hFF;
-            fifo1_wr_en  <= 1'b0;
-            fifo2_wr_en  <= 1'b0;
-            fifo1_data   <= 16'd0;
-            fifo2_data   <= 16'd0;
+            rst_delay_cnt <= 7'd0;
+            ramp_up       <= 8'd0;
+            ramp_down     <= 8'hFF;
+            fifo1_wr_en   <= 1'b0;
+            fifo2_wr_en   <= 1'b0;
+            fifo1_data    <= 16'd0;
+            fifo2_data    <= 16'd0;
         end else begin
             
             // Default: do not write this cycle
             fifo1_wr_en <= 1'b0;
             fifo2_wr_en <= 1'b0;
             
-            // FIFO 1 (ADC A + B packed): write only when there is space.
-            // Checking fifo1_full prevents overflow if the FX3 controller
-            // cannot drain the FIFO fast enough (e.g. during USB stalls).
-            if (!fifo1_full) begin
-                fifo1_data  <= {adc_B_data_in, adc_A_data_in};
-                fifo1_wr_en <= 1'b1;
-            end
-            
-            // FIFO 2 (ramp data): write only when there is space.
-            // This FIFO fills once and stalls because fifo2_rden=0 in the
-            // controller. The full check prevents synthesis warnings and
-            // avoids undefined write-while-full behaviour in simulation.
-            if (!fifo2_full) begin
-                fifo2_data  <= {ramp_down, ramp_up};
-                fifo2_wr_en <= 1'b1;
+            if (rst_delay_cnt < 7'd64) begin
+                rst_delay_cnt <= rst_delay_cnt + 1'b1;
+            end else begin
+                // FIFO 1 (ADC A + B packed): write only when there is space.
+                // Checking fifo1_full prevents overflow if the FX3 controller
+                // cannot drain the FIFO fast enough (e.g. during USB stalls).
+                if (!fifo1_full) begin
+                    fifo1_data  <= {adc_B_data_in, adc_A_data_in};
+                    fifo1_wr_en <= 1'b1;
+                end
                 
-                ramp_up   <= ramp_up   + 1'b1;
-                ramp_down <= ramp_down - 1'b1;
+                // FIFO 2 (ramp data): write only when there is space.
+                // This FIFO fills once and stalls because fifo2_rden=0 in the
+                // controller. The full check prevents synthesis warnings and
+                // avoids undefined write-while-full behaviour in simulation.
+                if (!fifo2_full) begin
+                    fifo2_data  <= {ramp_down, ramp_up};
+                    fifo2_wr_en <= 1'b1;
+                    
+                    ramp_up   <= ramp_up   + 1'b1;
+                    ramp_down <= ramp_down - 1'b1;
+                end
             end
         end
     end

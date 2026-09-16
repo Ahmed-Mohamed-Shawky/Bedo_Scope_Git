@@ -65,15 +65,33 @@ module fx3_fifo_controller (
     reg         bram_we;
     reg         bram_valid;
 
-    wire [11:0] next_rd_ptr = rd_ptr + 12'd1;
     waveform_bram u_loopback_mem (
         .clk     (clk),
         .we      (bram_we),
         .wr_addr (wr_ptr),
         .din     (fdata_in),
-        .rd_addr (do_read_2 ? next_rd_ptr : rd_ptr),
+        .rd_addr (rd_ptr),
         .dout    (bram_dout)
     );
+
+    // -------------------------------------------------------------------------
+    // 2-STAGE METASTABILITY SYNCHRONIZER FOR FX3 FLAGA
+    // Physical FX3 FLAGA pin state:
+    // 1 (3.3V) = Thread Ready / Has Space (Active-High)
+    // 0 (0.0V) = Thread Not Ready / Buffer Full
+    // -------------------------------------------------------------------------
+    reg flag_rdy_meta = 1'b0;
+    reg flag_rdy_sync = 1'b0;
+
+    always @(posedge clk or negedge reset_n) begin
+        if (!reset_n) begin
+            flag_rdy_meta <= 1'b0;
+            flag_rdy_sync <= 1'b0;
+        end else begin
+            flag_rdy_meta <= flag_ready; // Active-High: 1 = FX3 Ready
+            flag_rdy_sync <= flag_rdy_meta;
+        end
+    end
 
     // -------------------------------------------------------------------------
     // FSM STATES
@@ -96,34 +114,15 @@ module fx3_fifo_controller (
     assign slcs_n     = 1'b0; 
     assign fifo2_rden = 1'b0; 
     
-    // -------------------------------------------------------------------------
-    // FLAG_READY 2-FF SYNCHRONIZER
-    // Prevents race condition where FPGA samples stale flag_ready value
-    // and writes into a full FX3 DMA buffer, crashing the DMA engine.
-    // -------------------------------------------------------------------------
-    reg flag_ready_meta;
-    reg flag_ready_sync;
-    always @(posedge clk) begin
-        if (!reset_n) begin
-            flag_ready_meta <= 1'b0;
-            flag_ready_sync <= 1'b0;
-        end else begin
-            flag_ready_meta <= flag_ready;
-            flag_ready_sync <= flag_ready_meta;
-        end
-    end
-
     reg [3:0]  state;
-    reg        wrote_data;               
+    reg        wrote_data;
+    reg [9:0]  write_burst_cnt;
+    reg [10:0] read_budget;
     reg [2:0]  flag_wait_cnt;            
     reg [1:0]  read_wait_cnt;
-    reg [10:0] write_budget;  // 11-bit counter: max 2048 words per round-robin slot
-    reg [10:0] read_budget;   // max 512 words per read slot
     
-    localparam WRITE_BUDGET_MAX = 11'd2048;
-    
-    wire can_write_1 = (flag_ready_sync == 1'b1) && (state == ST_WRITE) && (faddr == 2'b00);
-    wire can_write_2 = (flag_ready_sync == 1'b1) && (state == ST_WRITE) && (faddr == 2'b01);
+    wire can_write_1 = (flag_rdy_sync == 1'b1) && (state == ST_WRITE) && (faddr == 2'b00);
+    wire can_write_2 = (flag_rdy_sync == 1'b1) && (state == ST_WRITE) && (faddr == 2'b01);
     
     wire do_read_1 = can_write_1 && (!fifo1_empty);
     wire do_read_2 = can_write_2 && bram_valid; 
@@ -132,30 +131,30 @@ module fx3_fifo_controller (
 
     always @(posedge clk) begin
         if (!reset_n) begin
-            state         <= ST_IDLE;
-            faddr         <= 2'b00;
-            sloe_n        <= 1'b1; 
-            slrd_n        <= 1'b1; 
-            slwr_n        <= 1'b1;
-            pktend_n      <= 1'b1;
-            fdata_out     <= 16'h0000;
-            dac_data_out  <= 16'h0000;
-            dac_wr_en     <= 1'b0;
-            wrote_data    <= 1'b0;
-            flag_wait_cnt <= 3'd0;
-            read_wait_cnt <= 2'd0;
-            write_budget  <= 11'd0;
-            read_budget   <= 11'd0;
-            wr_ptr        <= 12'd0;
-            rd_ptr        <= 12'd0;
-            bram_valid    <= 1'b0;
-            bram_we       <= 1'b0;      
+            state           <= ST_IDLE;
+            faddr           <= 2'b00;
+            sloe_n          <= 1'b1; 
+            slrd_n          <= 1'b1; 
+            slwr_n          <= 1'b1;
+            pktend_n        <= 1'b1;
+            fdata_out       <= 16'h0000;
+            dac_data_out    <= 16'h0000;
+            dac_wr_en       <= 1'b0;
+            wrote_data      <= 1'b0;
+            write_burst_cnt <= 10'd0;
+            read_budget     <= 11'd0;
+            flag_wait_cnt   <= 3'd0;
+            read_wait_cnt   <= 2'd0;
+            wr_ptr          <= 12'd0;
+            rd_ptr          <= 12'd0;
+            bram_valid      <= 1'b0;
+            bram_we         <= 1'b0;      
         end else begin
             
-            slwr_n  <= ~(do_read_1 | do_read_2);
-            pktend_n<= 1'b1;
-            bram_we <= 1'b0; // Default to not writing memory
-            dac_wr_en <= 1'b0; // Default to not writing to DAC FIFO
+            slwr_n    <= ~(do_read_1 | do_read_2);
+            pktend_n  <= 1'b1;
+            bram_we   <= 1'b0;
+            dac_wr_en <= 1'b0;
 
             // Pipeline: Write data to FX3
             if (do_read_1) begin
@@ -163,7 +162,7 @@ module fx3_fifo_controller (
             end
             
             if (do_read_2) begin
-                fdata_out <= bram_dout; // Pull from our dedicated BRAM
+                fdata_out <= bram_dout; // Pull from dedicated BRAM
                 rd_ptr    <= rd_ptr + 12'd1; 
             end
 
@@ -181,42 +180,42 @@ module fx3_fifo_controller (
                 end
 
                 ST_CHECK_FLAG: begin
-                    wrote_data   <= 1'b0; 
-                    write_budget <= 11'd0;  // Reset budget for this slot
+                    wrote_data      <= 1'b0; 
+                    write_burst_cnt <= 10'd0;
                     
                     if (faddr == 2'b10) begin
-                        if (flag_ready_sync == 1'b1) state <= ST_READ_OE;
-                        else                         state <= ST_SWITCH;
+                        if (flag_rdy_sync == 1'b1) state <= ST_READ_OE;
+                        else                       state <= ST_SWITCH;
                         
                     end else if (faddr == 2'b01) begin
-                        if (flag_ready_sync == 1'b1) state <= ST_WRITE;
-                        else                         state <= ST_SWITCH;
+                        if (flag_rdy_sync == 1'b1 && bram_valid) state <= ST_WRITE;
+                        else                                     state <= ST_SWITCH;
                         
                     end else begin
-                        if (flag_ready_sync == 1'b1 && !fifo1_empty) state <= ST_WRITE;
-                        else                                         state <= ST_SWITCH;
+                        if (flag_rdy_sync == 1'b1 && !fifo1_empty) state <= ST_WRITE;
+                        else                                       state <= ST_SWITCH;
                     end
                 end
 
                 ST_WRITE: begin
                     if (do_read_1 || do_read_2) begin
-                        wrote_data   <= 1'b1;
-                        write_budget <= write_budget + 11'd1;
+                        wrote_data      <= 1'b1;
+                        write_burst_cnt <= write_burst_cnt + 1'b1;
                     end
 
-                    // Budget exhausted — force switch to next endpoint
-                    // Using 2048 words to allow massive continuous bursts.
-                    // The Watermark Flag will safely abort the burst before the FX3 buffer overflows.
-                    if (write_budget == 11'd2047) begin
+                    // 512 words is exactly one full 1024-byte FX3 buffer: switch without PKTEND
+                    if (write_burst_cnt == 10'd511) begin
                         state <= ST_SWITCH;
                     end else if (faddr == 2'b00) begin
-                        if (!flag_ready_sync) begin
+                        if (!flag_rdy_sync) begin
+                            // FX3 buffer is full: switch to next socket WITHOUT PKTEND!
                             state <= ST_SWITCH;
                         end else if (fifo1_empty) begin
+                            // FPGA FIFO ran out of data mid-packet: commit short packet
                             state <= wrote_data ? ST_PKTEND : ST_SWITCH;
                         end
                     end else if (faddr == 2'b01) begin
-                        if (!flag_ready_sync) begin
+                        if (!flag_rdy_sync) begin
                             state <= ST_SWITCH;
                         end else if (!bram_valid) begin
                             state <= wrote_data ? ST_PKTEND : ST_SWITCH;
@@ -234,7 +233,8 @@ module fx3_fifo_controller (
                 end
 
                 // --- PIPELINED READ CYCLE (DAC EP 0x03) ---
-                
+
+                // Assert OE and wait 3 cycles for bus to be driven by FX3
                 ST_READ_OE: begin
                     sloe_n <= 1'b0; 
                     read_wait_cnt <= read_wait_cnt + 1'b1;
@@ -262,8 +262,10 @@ module fx3_fifo_controller (
                 // STEP 3: Data is valid on fdata_in. Sample it for DAC!
                 ST_READ_SAVE: begin
                     bram_we      <= 1'b0;
-                    dac_data_out <= fdata_in; // Sample stable data at Edge 2!
-                    dac_wr_en    <= 1'b1;     // Pulse DAC FIFO WE
+                    if (!dac_fifo_full) begin
+                        dac_data_out <= fdata_in; // Sample stable data at Edge 2!
+                        dac_wr_en    <= 1'b1;     // Pulse DAC FIFO WE
+                    end
                     read_budget  <= read_budget + 11'd1;
                     
                     // Unblock loopback once 4096 words (8192 bytes) arrive
@@ -277,7 +279,7 @@ module fx3_fifo_controller (
                 
                 ST_READ_CHECK: begin
                     if (read_budget == 11'd512) state <= ST_READ_END; // Prevent FX3 crash from empty buffer read!
-                    else if (flag_ready_sync == 1'b1) state <= ST_READ_PULSE;
+                    else if (flag_rdy_sync == 1'b1) state <= ST_READ_PULSE;
                     else                         state <= ST_READ_END;
                 end
                 

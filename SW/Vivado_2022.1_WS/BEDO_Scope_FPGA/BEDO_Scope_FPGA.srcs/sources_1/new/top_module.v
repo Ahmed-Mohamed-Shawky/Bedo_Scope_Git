@@ -92,6 +92,9 @@ module top_module (
         .clk_in1  (sys_clk_p)        
     );
 
+    // ---------------------------------------------------------
+    // CLOCK FORWARDING (ODDR PRIMITIVES)
+    // ---------------------------------------------------------
     // Forward 50MHz to physical ADC ENCA pin
     ODDR #(.DDR_CLK_EDGE("OPPOSITE_EDGE"), .INIT(1'b0), .SRTYPE("SYNC")) u_adc_A_clk_forward (
         .Q(ADC_A_Clk), 
@@ -123,7 +126,6 @@ module top_module (
     // If OE_N is High (Inactive), the FPGA drives the bus (Write to PC).
     // If OE_N is Low (Active), the FPGA sets its pins to High-Z (16'hZZZZ) so the FX3 can drive it (Read from PC).
     assign fx3_fdata = (fx3_sloe_n == 1'b1) ? fx3_fdata_out : 16'hZZZZ;
-
 
     // ---------------------------------------------------------
     // ADC READER & FIFOS (FPGA -> PC)
@@ -188,12 +190,6 @@ module top_module (
         .rd_rst_busy()
     );
 
-
-
-
-//  .wr_rst_busy(wr_rst_busy),  // output wire wr_rst_busy
-//  .rd_rst_busy(rd_rst_busy)  // output wire rd_rst_busy
-
     // ---------------------------------------------------------
     // DAC FIFO & SPI CONTROLLER (PC -> FPGA)
     // ---------------------------------------------------------
@@ -234,8 +230,7 @@ module top_module (
         .dac_sdi        (dac_sdi)
     );
 
-
-// ---------------------------------------------------------
+    // ---------------------------------------------------------
     // FX3 SLAVE FIFO ARBITER
     // ---------------------------------------------------------
     fx3_fifo_controller u_fx3_ctrl (
@@ -253,7 +248,7 @@ module top_module (
         .fifo2_rden     (fifo2_rden), 
         
         // DAC OUT Link (PC Writes)
-        .dac_fifo_full  (dac_fifo_full),    // <--- Ensure this backpressure wire is connected!
+        .dac_fifo_full  (dac_fifo_full),
         .dac_data_out   (dac_fifo_data_in),
         .dac_wr_en      (dac_fifo_wr_en),
 
@@ -266,7 +261,25 @@ module top_module (
         .sloe_n         (fx3_sloe_n),
         .slrd_n         (fx3_slrd_n),
         .pktend_n       (fx3_pktend_n),
-        .flag_ready     (fx3_flagA)         // <--- CHANGED: "flag_ready_n" is now just "flag_ready"
+        .flag_ready     (fx3_flagA)
     );
+
+    // ---------------------------------------------------------
+    // DEBUG CORES (Commented out until hardware JTAG debugger is attached)
+    // Note: Always use clk_100mhz for ILA clock, NEVER fx3_pclk (ODDR output)
+    // ---------------------------------------------------------
+    /*
+    FX3_ILA u_fx3_ila (
+        .clk    (clk_100mhz),
+        .probe0 (fx3_fdata),
+        .probe1 (fx3_faddr),
+        .probe2 (fx3_slcs_n),
+        .probe3 (fx3_slwr_n),
+        .probe4 (fx3_sloe_n),
+        .probe5 (fx3_slrd_n),
+        .probe6 (fx3_pktend_n),
+        .probe7 (fx3_flagA)
+    );
+    */
 
 endmodule

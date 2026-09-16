@@ -1,6 +1,7 @@
 import sys
 import os
 import time
+import datetime
 import threading
 import collections
 import numpy as np
@@ -17,13 +18,10 @@ import System
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 CYUSB_DLL_PATH = os.path.join(SCRIPT_DIR, "CyUSB.dll")
-FPGA_BIN_PATH  = os.path.join(SCRIPT_DIR, "C:/Shawky_Projects/Bedo_Scope_Git/SW/"    \
-                                            "Vivado_2022.1_WS/BEDO_Scope_FPGA/"   \
-                                            "BEDO_Scope_FPGA.runs/impl_1/"        \
-                                            "top_module.bin")
+FPGA_BIN_PATH  = os.path.join(SCRIPT_DIR, "../Vivado_2022.1_WS/BEDO_Scope_FPGA/"   \
+                                            "BEDO_Scope_FPGA.runs/impl_1/top_module.bin")
 
-FX3_IMG_PATH   = os.path.join(SCRIPT_DIR, "C:/Shawky_Projects/Bedo_Scope_Git/"    \
-                                            "SW/CY_WS/ConfigFpgaSlaveFifoSync/"      \
+FX3_IMG_PATH   = os.path.join(SCRIPT_DIR, "../CY_WS/ConfigFpgaSlaveFifoSync/"      \
                                             "Debug/ConfigFpgaSlaveFifoSync.img")
 
 TARGET_VID      = 0x04B4
@@ -35,7 +33,7 @@ EP_FPGA_CONFIG_OUT = 0x01
 # Active Endpoints
 EP_DATA_IN_LIST    = [0x81, 0x82] 
 EP_DAC_OUT         = 0x03
-
+ 
 # Custom Vendor Commands
 CMD_LED_STATE      = 0xA5
 CMD_COUPLING_STATE = 0x5A
@@ -92,28 +90,54 @@ def reboot_fx3_to_bootloader(device):
     time.sleep(1.5)
 
 
+def format_file_details(filepath, label):
+    if not os.path.exists(filepath):
+        return f"[ERROR] {label} not found at: {os.path.abspath(filepath)}"
+    mtime = os.path.getmtime(filepath)
+    dt_str = datetime.datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %I:%M:%S %p")
+    size_bytes = os.path.getsize(filepath)
+    return (
+        f"======================================================================\n"
+        f"[FLASH] {label}: {os.path.basename(filepath)}\n"
+        f"        * Last Modified: {dt_str}\n"
+        f"        * File Size:     {size_bytes:,} bytes\n"
+        f"        * File Location: {os.path.abspath(filepath)}\n"
+        f"======================================================================"
+    )
+
+
 def flash_fx3_ram(device, img_path):
     if not os.path.exists(img_path):
+        print(f"[ERROR] FX3 firmware image not found at: {os.path.abspath(img_path)}")
         return False
+    
+    print(format_file_details(img_path, "FX3 Firmware Image"))
     try:
         status = device.DownloadFw(img_path, FX3_FWDWNLOAD_MEDIA_TYPE.RAM)
         return int(status) == 0
-    except Exception:
+    except Exception as e:
+        print(f"[ERROR] Exception flashing FX3: {e}")
         return False
 
 
 def configure_fpga(device, bin_path):
     if not os.path.exists(bin_path):
+        print(f"[ERROR] FPGA bin file not found at: {os.path.abspath(bin_path)}")
         return False
+
+    print(format_file_details(bin_path, "FPGA Bitstream (.bin)"))
 
     try:
         out_ep = device.EndPointOf(EP_FPGA_CONFIG_OUT)
-        if out_ep is None: return False
+        if out_ep is None:
+            print(f"[ERROR] Bulk OUT endpoint 0x{EP_FPGA_CONFIG_OUT:02X} not found on FX3")
+            return False
 
         with open(bin_path, 'rb') as f:
             bin_data = f.read()
 
         file_size = len(bin_data)
+        print(f"[INFO] Configuring FPGA with {file_size:,} bytes...")
         
         ctrl_ep = device.ControlEndPt
         ctrl_ep.Target    = CyConst.TGT_DEVICE
@@ -131,7 +155,9 @@ def configure_fpga(device, bin_path):
         
         tx_ctrl_buf = System.Array[System.Byte](buf)
         success, tx_ctrl_buf, _ = ctrl_ep.XferData(tx_ctrl_buf, 16)
-        if not success: return False
+        if not success:
+            print("[ERROR] Vendor request 0xB2 (load initiate) failed")
+            return False
 
         out_ep.TimeOut = 5000 
         chunk_size = 4096 
@@ -140,7 +166,9 @@ def configure_fpga(device, bin_path):
             chunk = bin_data[i:i+chunk_size]
             tx_buf = System.Array[System.Byte](chunk)
             success, tx_buf, _ = out_ep.XferData(tx_buf, len(chunk))
-            if not success: return False
+            if not success:
+                print(f"[ERROR] Bulk transfer failed at byte offset {i}")
+                return False
 
         time.sleep(0.2) 
 
@@ -149,8 +177,19 @@ def configure_fpga(device, bin_path):
         rx_ctrl_buf = System.Array[System.Byte](16) 
         success, rx_ctrl_buf, _ = ctrl_ep.XferData(rx_ctrl_buf, 16)
 
-        return success and rx_ctrl_buf[0] == 1
-    except Exception:
+        if not success:
+            print("[ERROR] Vendor request 0xB1 (status read) failed")
+            return False
+
+        if rx_ctrl_buf[0] != 1:
+            print(f"[ERROR] FX3 reported FPGA configuration failure! Status byte: {rx_ctrl_buf[0]}")
+            return False
+
+        print("[SUCCESS] FPGA configured successfully!")
+        return True
+
+    except Exception as e:
+        print(f"[ERROR] Exception during FPGA configuration: {e}")
         return False
 
 

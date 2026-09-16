@@ -884,10 +884,10 @@ void CyFxSlFifoApplnInit (void) {
 
 /* --------------------------- Edited By Ahmed.Sahwky ---------------------------*/
     // CONFIGURE ALL 4 SOCKETS TO THE GPIF ---
-    CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 6, CyTrue, 1); // ADC A: Watermark 6 words before full
-    CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 6, CyTrue, 1); // ADC B: Watermark 6 words before full
-    CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 6, CyTrue, 1); // DAC: Watermark 6 words before empty
-    CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 6, CyTrue, 1); // Unused: Watermark 6 words before empty
+    CyU3PGpifSocketConfigure (0, CY_U3P_PIB_SOCKET_0, 1, CyFalse, 1); // ADC A: Brake early
+    CyU3PGpifSocketConfigure (1, CY_U3P_PIB_SOCKET_1, 1, CyFalse, 1); // ADC B: Brake early
+    CyU3PGpifSocketConfigure (2, CY_U3P_PIB_SOCKET_2, 1, CyFalse, 1); // DAC: Empty completely
+    CyU3PGpifSocketConfigure (3, CY_U3P_PIB_SOCKET_3, 1, CyFalse, 1); // Unused: Empty completely
 /* -----------------------------------------------------------------------------*/
 
 /* =========================== Added By Ahmed.Sahwky ===========================*/
