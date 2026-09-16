@@ -1,5 +1,5 @@
-# Excel temporary files
-~$*.xlsx
+# Office temporary lock files
+~$*
 
 # ----------------------------------------------------
 # FX3 / Eclipse IDE Build & Cache Files
